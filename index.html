@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32LAB</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#1e293b}
+header h1{font-size:16px;margin:0 8px 0 0}
+button{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:10px;padding:10px 14px;background:#334155;color:#f1f5f9;cursor:pointer;box-shadow:0 2px 0 #0f172a;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+select{font-size:15px;padding:10px;border-radius:10px;border:0;background:#334155;color:#f1f5f9}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#1e293b}
+.bar+.bar{background:#172033;border-top:1px solid #334155}
+.bar h1{font-size:17px;margin:0 8px 0 0}
+.btn-run{background:#16a34a}
+.btn-stop{background:#dc2626}
+.btn-undo{background:#475569}
+.btn-danger{background:#7f1d1d}
+#helpBox{display:none;max-height:60vh;overflow:auto;padding:8px 12px;background:#0b1220;border-bottom:1px solid #334155;font-size:14px}
+#helpBox details{border-bottom:1px solid #1e293b;padding:6px 0}
+#helpBox summary{font-weight:700;cursor:pointer;padding:6px 0}
+#helpBox table{border-collapse:collapse;width:100%;margin:4px 0 8px}
+#helpBox td{padding:4px 8px 4px 0;vertical-align:top;border-top:1px solid #1e293b}
+#helpBox td:first-child{font:13px ui-monospace,Menlo,monospace;color:#fde047;white-space:nowrap}
+.tb{display:flex;gap:6px;padding:6px 8px;background:#1e293b;align-items:center;flex-wrap:wrap}
+.tb+.tb{background:#172033;border-top:1px solid #334155}
+.ib{width:42px;height:42px;padding:0;font-size:20px;line-height:1;display:grid;place-items:center;border-radius:12px}
+#tools{flex-wrap:nowrap;gap:3px;padding:6px;overflow-x:auto}
+#tools .ib{width:36px;height:40px;flex:0 0 36px;font-size:18px;border-radius:10px}
+#tools .sp{flex:1 1 0;min-width:0}
+.sep{width:1px;height:26px;background:#334155;margin:0 2px}
+.sp{flex:1}
+#dot{width:22px;height:22px;border-radius:50%;border:2px solid #fff;display:block}
+.tip{padding:4px 12px;min-height:0}
+#lesson{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+#lesson .step.full{grid-column:1/-1}
+.sb{font-size:13px;padding:6px 10px;border-radius:8px}
+.tip:empty{display:none}
+.pump-on{animation:pulse .6s infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+#soilBox{display:none;padding:8px 12px;background:#172033;font-size:14px}
+#soilBox input{width:100%}
+#projModal{display:none;position:fixed;inset:0;background:rgba(2,6,23,.85);z-index:50;overflow:auto;padding:10px}
+#projModal.open{display:block}
+.pm-box{max-width:560px;margin:0 auto;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px}
+.pm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pm-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.dim2{color:#94a3b8;font-size:13px}
+#pmText{width:100%;box-sizing:border-box;height:170px;margin-top:8px;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:8px;font:12px ui-monospace,Menlo,monospace}
+#pmMsg{font-size:13px;white-space:pre-wrap;margin:6px 0}
+#pmMsg.err{color:#fca5a5}#pmMsg.ok{color:#86efac}
+.pm-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #1e293b;font-size:14px}
+#pwaBox{display:none;padding:8px 12px;background:#172033;font-size:14px;border-top:1px solid #334155}
+#pwaBox .pwab{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+#pwaBox .sb.on{background:#2563eb}
+#netLog{font:12px ui-monospace,Menlo,monospace;color:#94a3b8;max-height:110px;overflow:auto;margin:4px 0;white-space:pre-wrap}
+.tip{font-size:14px;color:#fde047;padding:6px 12px;min-height:30px}
+#tip{height:40px;min-height:40px;box-sizing:border-box;overflow:hidden;display:block !important;font-size:13px;line-height:1.3;padding:4px 12px}
+.cbar{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:#94a3b8;font-size:14px}
+#report{width:100%;min-height:160px;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:8px;font:12px ui-monospace,Menlo,monospace}
+#status{font-size:12px;color:#94a3b8}
+#boardWrap{padding:6px 0;background:#0b1220;overflow-x:auto}
+svg{display:block;width:830px;height:auto;touch-action:manipulation;user-select:none}
+.hint{font-size:12px;color:#94a3b8;padding:4px 12px}
+.panel{padding:0 12px 12px}
+textarea{width:100%;min-height:220px;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:8px;font:14px ui-monospace,Menlo,monospace}
+#console{background:#020617;border-radius:8px;padding:8px;min-height:90px;max-height:220px;overflow:auto;font:13px ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:8px 0}
+.out{color:#e2e8f0}.info{color:#94a3b8}.err{color:#f87171}.warn{color:#fbbf24}
+.step{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #1e293b}
+.voyant{width:18px;height:18px;flex:0 0 18px;border-radius:50%;background:#334155;cursor:pointer}
+.voyant.on,.voyant.ok{background:#22c55e;box-shadow:0 0 10px #22c55e}
+.voyant.ko{background:#7f1d1d;box-shadow:inset 0 0 0 2px #ef4444}
+.stxt{flex:1;font-size:14px}
+.stxt span{display:block;color:#94a3b8;font-size:13px;margin-top:2px}
+#pins{font:12px ui-monospace,Menlo,monospace;color:#94a3b8;white-space:pre-wrap}
+
+
+/* ---------- Dock de commandes (structure) + finitions ---------- */
+#dock{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;background:linear-gradient(#18233a,#131d31);border-bottom:1px solid #2b3a55}
+.dgrp{display:flex;gap:8px}
+.dk{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;min-width:46px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);color:#f8fafc;font-size:15px;font-weight:700;letter-spacing:.2px;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 3px 8px rgba(0,0,0,.45);transition:transform .08s,filter .15s,box-shadow .15s}
+.dk svg{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dk svg.fill{fill:currentColor;stroke:none}
+.dk:hover:not(:disabled){filter:brightness(1.12)}
+.dk:active:not(:disabled){transform:translateY(1px) scale(.97);box-shadow:0 1px 0 rgba(255,255,255,.1) inset}
+.dk:disabled{opacity:.38;filter:grayscale(.5)}
+.dk-s{background:linear-gradient(#4b5b75,#364358)}
+.dk-quick{background:linear-gradient(#f59e0b,#b45309);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 3px 12px rgba(245,158,11,.3)}
+.dk-run{background:linear-gradient(#22c55e,#15803d);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 3px 12px rgba(34,197,94,.35)}
+.dk-stop{background:linear-gradient(#ef4444,#b91c1c);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 3px 12px rgba(239,68,68,.3)}
+@media (max-width:520px){.dk span{display:none}.dk-quick{min-width:56px}.dk{min-width:52px;padding:0 12px}.dk-run,.dk-stop{min-width:64px}}
+.tb{background:linear-gradient(#1f2b44,#1a2438)}
+.ib{border:1px solid rgba(255,255,255,.08);background:linear-gradient(#3b4a63,#2f3b50)}
+select{border:1px solid rgba(255,255,255,.1)}
+#boardWrap{background:radial-gradient(circle at 30% 20%,#13203a,#0a1020)}
+.panel{background:transparent}
+.voyant{transition:background .2s,box-shadow .2s}
+
+/* ---------- Affichage ordinateur : tout visible sans défiler ---------- */
+@media (min-width:1000px){
+  body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  #top{display:flex;flex:0 0 auto}
+  #top #topbar{flex:1;min-width:0}
+  #top #tools{flex:0 0 auto;border-top:0;overflow:visible}
+  #helpBox{position:fixed;left:0;right:0;top:52px;z-index:40;max-height:70vh;box-shadow:0 8px 24px #000a}
+  #goal{flex:0 0 auto;padding:4px 12px;min-height:0}
+  #app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) 190px;column-gap:0}
+  #colL{display:flex;flex-direction:column;min-height:0;min-width:0}
+  #colL #boardWrap{flex:1;min-height:0;overflow:hidden;padding:4px}
+  #colL svg{width:100%;height:100%}
+  #colR{display:flex;flex-direction:column;min-height:0;min-width:0;padding:6px 12px;overflow:hidden;border-left:1px solid #1e293b}
+  #colR #lesson{flex:0 1 auto;max-height:46%;overflow:auto}
+  #colR .cbar{margin-top:6px}
+  #colR #code{flex:1;min-height:80px;resize:none}
+  #colR #pins{max-height:60px;overflow:auto}
+  #colB{grid-column:1/-1;display:flex;flex-direction:column;min-height:0;padding:4px 12px 8px;border-top:1px solid #334155}
+  #colB .cbar{margin-top:0}
+  #colB #console{flex:1;min-height:0;max-height:none;margin:4px 0 0}
+  #netLog{max-height:60px;margin:2px 0}
+  #colR #lesson{grid-template-columns:repeat(auto-fit,minmax(165px,1fr));column-gap:10px}
+  #colR .step{padding:5px 0}
+  #soilBox{padding:4px 12px}
+  #pwaBox{padding:6px 12px;column-count:2;column-gap:16px}
+  #pwaBox .pwab{margin:4px 0}
+}
+@media (min-width:1000px) and (max-height:760px){
+  #app{grid-template-rows:minmax(0,1fr) 140px}
+}
+</style>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<meta property="og:title" content="ESP32LAB">
+<meta name="twitter:title" content="ESP32LAB">
+<meta name="application-name" content="ESP32LAB">
+<meta name="apple-mobile-web-app-title" content="ESP32LAB">
+<meta name="description" content="ESP32 LAB">
+<meta property="og:description" content="ESP32 LAB">
+<meta name="twitter:description" content="ESP32 LAB">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
+<meta property="og:image" content="https://mekeirish.github.io/ESP32LAB/icon.png">
+<meta name="twitter:image" content="https://mekeirish.github.io/ESP32LAB/icon.png">
+<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://mekeirish.github.io/ESP32LAB/">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#fd0000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-640x1136.png">
+</head>
+<body>
+<div id="top">
+<div class="tb" id="topbar">
+  <button id="helpBtn" class="ib" title="Noms techniques" aria-label="Aide">?</button>
+  <button id="projBtn" class="ib" title="Importer un projet" aria-label="Projets">📁</button>
+  <select id="lessonSel" style="flex:1;min-width:0"></select>
+  <span id="status">Prêt</span>
+</div>
+<div class="tb" id="tools">
+  <button id="del" class="ib btn-danger" title="Supprimer le fil sélectionné" aria-label="Supprimer le fil">🗑</button>
+  <button id="clear" class="ib btn-danger" title="Retirer tous les fils" aria-label="Tout retirer">🧹</button>
+  <span class="sp"></span>
+  <button id="reset" class="ib" title="Réinitialiser" aria-label="Réinitialiser">⟲</button>
+  <button id="copy" class="ib" title="Copier le rapport" aria-label="Copier le rapport">📋</button>
+</div>
+</div>
+<div id="helpBox"></div>
+<div id="goal" class="tip"></div>
+<div id="app">
+<div id="colL">
+<div id="dock">
+  <div class="dgrp">
+    <button id="undo" class="dk dk-s" title="Annuler" aria-label="Annuler"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Annuler</span></button>
+    <button id="redo" class="dk dk-s" title="Remettre" aria-label="Remettre"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg><span>Remettre</span></button>
+  </div>
+  <div class="dgrp">
+    <button id="quick" class="dk dk-quick" title="Câblage rapide : câble automatiquement selon le code" aria-label="Câblage rapide"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Câblage rapide</span></button>
+    <button id="run" class="dk dk-run" title="Exécuter" aria-label="Exécuter"><svg viewBox="0 0 24 24" class="fill"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg><span>Exécuter</span></button>
+    <button id="stop" class="dk dk-stop" title="Arrêter" aria-label="Arrêter"><svg viewBox="0 0 24 24" class="fill"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg><span>Arrêter</span></button>
+  </div>
+</div>
+
+<div id="boardWrap"><svg id="board" viewBox="176 22 826 510"></svg></div>
+<div id="soilBox"><label>💧 Humidité du sol : <b id="soilVal">60</b> %</label><input id="soil" type="range" min="0" max="100" value="60"></div>
+<div id="pwaBox">
+  <b>📱 PWA (simulée)</b>
+  <div id="pwaInfo"></div>
+  <div class="pwab"><button id="mAuto" class="sb btn-undo">Auto</button><button id="mOn" class="sb btn-undo">Forcer arrosage</button><button id="mOff" class="sb btn-undo">Forcer arrêt</button></div>
+  <b>🌐 Réseau</b>
+  <pre id="netLog"></pre>
+</div>
+<div id="tip" class="tip"></div>
+</div>
+<div id="colR" class="panel">
+  <div id="lesson"></div>
+  <div class="cbar" style="margin-top:4px"><span>Code</span><button id="paste" class="sb btn-undo" title="Coller le code du presse-papiers">📥 Coller le code</button></div>
+  <textarea id="code" spellcheck="false"></textarea>
+  <div id="alerts"></div>
+  <div id="pins"></div>
+</div>
+<div id="colB" class="panel">
+  <div class="cbar">
+    <span>Console</span>
+    <button id="copyCons" class="sb btn-undo" title="Copier la console">📋 Copier la console</button>
+  </div>
+  <pre id="console"></pre>
+  <textarea id="report" readonly style="display:none"></textarea>
+</div>
+</div>
+
+<!-- Code du worker : MicroPython + module ESP32 virtuel. Tourne à part, donc Arrêter fonctionne même sur une boucle infinie. -->
+<div id="projModal">
+  <div class="pm-box">
+    <div class="pm-head"><b>📁 Projets</b><button id="pmClose" class="sb btn-undo">✕ Fermer</button></div>
+    <div class="dim2">Colle ici le JSON d’un projet donné par l’IA, puis Importer. Il s’ouvre comme un cours, avec ses voyants.</div>
+    <textarea id="pmText" spellcheck="false" placeholder="{ &quot;title&quot;: &quot;Projet · …&quot;, … }"></textarea>
+    <div class="pm-row">
+      <button id="pmPaste" class="sb btn-undo">📥 Coller</button>
+      <button id="pmImport" class="sb btn-run">✅ Importer</button>
+    </div>
+    <div id="pmMsg"></div>
+    <div class="pm-row">
+      <button id="pmSpec" class="sb btn-undo" title="Copie les règles du format à donner à l’IA">📋 Copier le format pour l’IA</button>
+      <button id="pmExport" class="sb btn-undo" title="Transforme le montage affiché en projet">📤 Exporter le montage en projet</button>
+    </div>
+    <div class="dim2" style="margin-top:10px">Mes projets importés</div>
+    <div id="pmList"></div>
+  </div>
+</div>
+<script type="text/plain" id="wsrc">
+const MP_URL = 'https://cdn.jsdelivr.net/npm/@micropython/micropython-webassembly-pyscript/micropython.mjs';
+const VALID = new Set([0,1,2,3,4,5,12,13,14,15,16,17,18,19,21,22,23,25,26,27,32,33,34,35,36,39]);
+const INPUT_ONLY = [34,35,36,39], STRAP = [0,2,5,12,15], FLASH = [6,7,8,9,10,11];
+const wpins = {};     // état local des broches (sorties)
+const levels = {};    // niveau électrique reçu de la page (entrées)
+const analog = {};    // valeurs analogiques 0..65535 (capteurs)
+let mp = null, pendingCode = null, ready = false;
+const send = m => postMessage(m);
+
+function check(n, mode, pull) {
+  if (FLASH.includes(n)) return `GPIO${n} est réservée à la mémoire flash : ne pas l'utiliser.`;
+  if (!VALID.has(n)) return `GPIO${n} n'existe pas sur l'ESP32.`;
+  if (mode === 1 && INPUT_ONLY.includes(n)) return `GPIO${n} est en entrée seule : impossible en sortie.`;
+  if (pull && INPUT_ONLY.includes(n)) return `GPIO${n} n'a pas de résistance interne pull-up/pull-down.`;
+  return '';
+}
+function pinInit(n, mode, pull) {
+  const err = check(n, mode, pull);
+  if (err) return err;
+  if (STRAP.includes(n)) send({type:'warn', text:`GPIO${n} est une broche de boot (strapping) : son niveau au démarrage compte.`});
+  wpins[n] = {mode: mode === 1 ? 'out' : 'in', value: 0};
+  send({type:'init', n, mode, pull: pull || 0});
+  return '';
+}
+function pinWrite(n, v) {
+  const p = wpins[n];
+  if (!p || p.mode !== 'out') return `GPIO${n} n'est pas configurée en sortie.`;
+  p.value = v ? 1 : 0;
+  send({type:'write', n, v: p.value});
+  return '';
+}
+function pinRead(n) {
+  const p = wpins[n];
+  if (p && p.mode === 'out') return p.value;
+  return levels[n] === 1 ? 1 : 0;
+}
+function pwmSet(n, duty) {
+  const err = check(n, 1, 0);
+  if (err) return err;
+  if (!wpins[n] || wpins[n].mode !== 'out') pinInit(n, 1, 0);
+  const high = duty >= 32768 ? 1 : 0;
+  wpins[n].value = high;
+  send({type:'write', n, v: high});
+  send({type:'info', text:`PWM sur IO${n} : simulé comme niveau logique (haut si rapport ≥ 50 %).`});
+  return '';
+}
+function adcRead(n) {
+  if (analog[n] !== undefined) return analog[n];
+  const p = wpins[n];
+  if (p && p.mode === 'out') return p.value ? 65535 : 0;
+  return levels[n] === 1 ? 65535 : 0;
+}
+
+const PRELUDE = `
+import sys
+import esp_hw as _hw
+
+class Pin:
+    IN = 0
+    OUT = 1
+    PULL_UP = 2
+    PULL_DOWN = 3
+    def __init__(self, n, mode=0, pull=None):
+        err = _hw.pin_init(n, mode, 0 if pull is None else pull)
+        if err:
+            raise ValueError(err)
+        self._n = n
+    def value(self, v=None):
+        if v is None:
+            return _hw.pin_read(self._n)
+        err = _hw.pin_write(self._n, 1 if v else 0)
+        if err:
+            raise RuntimeError(err)
+    def on(self):
+        self.value(1)
+    def off(self):
+        self.value(0)
+    def toggle(self):
+        self.value(0 if self.value() else 1)
+
+class ADC:
+    ATTN_11DB = 3
+    WIDTH_12BIT = 3
+    def __init__(self, pin):
+        self._n = pin._n
+    def read_u16(self):
+        return _hw.adc_read(self._n)
+    def read(self):
+        return self.read_u16() >> 4
+    def atten(self, a):
+        pass
+    def width(self, w):
+        pass
+
+class PWM:
+    def __init__(self, pin, freq=1000, duty_u16=0, duty=None):
+        self._n = pin._n
+        self._freq = freq
+        self._duty = duty_u16 if duty is None else duty * 64
+        err = _hw.pwm_set(self._n, self._duty)
+        if err:
+            raise ValueError(err)
+    def duty_u16(self, d=None):
+        if d is None:
+            return self._duty
+        self._duty = d
+        _hw.pwm_set(self._n, d)
+    def duty(self, d=None):
+        if d is None:
+            return self._duty >> 6
+        self.duty_u16(d * 64)
+    def freq(self, f=None):
+        if f is None:
+            return self._freq
+        self._freq = f
+    def deinit(self):
+        _hw.pwm_set(self._n, 0)
+
+async def _sleep(s):
+    await _hw.sleep(s)
+
+async def _sleep_ms(ms):
+    await _hw.sleep(ms / 1000)
+
+import json as _j
+
+class _Mod:
+    pass
+
+class WLAN:
+    def __init__(self, iface=0):
+        self._active = False
+    def active(self, a=None):
+        if a is None:
+            return self._active
+        self._active = bool(a)
+    def connect(self, ssid, password=None):
+        if not self._active:
+            raise OSError("Wifi Not Started")
+        _hw.wifi_connect(ssid, password or "")
+    def isconnected(self):
+        return bool(_hw.wifi_status())
+    def disconnect(self):
+        _hw.wifi_disconnect()
+    def ifconfig(self):
+        return ("192.168.1.42", "255.255.255.0", "192.168.1.1", "8.8.8.8")
+
+class _Resp:
+    def __init__(self, status, text):
+        self.status_code = status
+        self.text = text
+        self.content = text.encode()
+    def json(self):
+        return _j.loads(self.text)
+    def close(self):
+        pass
+
+def _request(method, url, data=None, json=None, headers=None):
+    body = ""
+    if json is not None:
+        body = _j.dumps(json)
+    elif data is not None:
+        body = data if isinstance(data, str) else data.decode()
+    res = _j.loads(_hw.http(method, url, body, _j.dumps(headers or {})))
+    if res.get("error"):
+        raise OSError(res["error"])
+    return _Resp(res["status"], res["body"])
+
+network = _Mod()
+network.WLAN = WLAN
+network.STA_IF = 0
+network.AP_IF = 1
+sys.modules['network'] = network
+
+urequests = _Mod()
+urequests.get = lambda url, **kw: _request("GET", url, **kw)
+urequests.post = lambda url, **kw: _request("POST", url, **kw)
+sys.modules['urequests'] = urequests
+sys.modules['requests'] = urequests
+
+class _Machine:
+    pass
+
+machine = _Machine()
+machine.Pin = Pin
+machine.ADC = ADC
+machine.PWM = PWM
+sys.modules['machine'] = machine
+`;
+
+// ---- WiFi et HTTP simulés (le « Worker » vit dans la page : host.fetch)
+let wifi = {ssid:'', pw:'', at:0};
+function wifiConnect(ssid, pw) { wifi = {ssid: String(ssid), pw: String(pw), at: Date.now()}; }
+function wifiOk() { return wifi.ssid === 'LabWiFi' && wifi.pw === 'lab12345' && Date.now() - wifi.at > 1500; }
+function wifiStatus() { return wifiOk() ? 1 : 0; }
+function wifiDisconnect() { wifi = {ssid:'', pw:'', at:0}; }
+function httpJS(method, url, body, headers) {
+  if (!wifiOk()) return JSON.stringify({error:'[Errno 118] EHOSTUNREACH'});
+  if (typeof host === 'undefined' || !host) return JSON.stringify({error:'[Errno -2] réseau indisponible'});
+  return JSON.stringify(host.fetch(method, url, body, headers));
+}
+
+let stopped = false;
+// Pause non bloquante : laisse la page envoyer l'état du bouton et traiter Arrêter
+function sleepJS(s) {
+  return new Promise((res, rej) => {
+    if (stopped) return rej(new Error('stop'));
+    setTimeout(() => stopped ? rej(new Error('stop')) : res(), Math.max(0, s) * 1000);
+  });
+}
+// Garde-fou : une micro-pause dans chaque boucle while (hors fonctions), pour que la page ne gèle jamais
+function guardLoops(code) {
+  const lines = code.split('\n'), out = [], defs = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    out.push(line);
+    if (!line.trim() || /^\s*#/.test(line)) continue;
+    const ind = line.match(/^[ \t]*/)[0].length;
+    while (defs.length && ind <= defs[defs.length - 1]) defs.pop();
+    if (/^\s*(async\s+)?def\b/.test(line)) { defs.push(ind); continue; }
+    if (defs.length || !/^\s*while\b.*:\s*(#.*)?$/.test(line)) continue;
+    let j = i + 1;
+    while (j < lines.length && (!lines[j].trim() || /^\s*#/.test(lines[j]))) j++;
+    if (j >= lines.length) continue;
+    const bodyInd = lines[j].match(/^[ \t]*/)[0];
+    if (bodyInd.length > ind) out.push(bodyInd + 'await _sleep(0)');
+  }
+  return out.join('\n');
+}
+function transform(c) {
+  return guardLoops(c)
+    .replace(/\btime\.sleep_ms\(/g, 'await _sleep_ms(')
+    .replace(/\btime\.sleep\(/g, 'await _sleep(')
+    .replace(/(?<![\w.])sleep_ms\(/g, 'await _sleep_ms(')
+    .replace(/(?<![\w.])sleep\(/g, 'await _sleep(');
+}
+async function execute() {
+  const code = pendingCode;
+  pendingCode = null;
+  stopped = false;
+  try {
+    await mp.runPythonAsync(transform(code));
+  } catch (err) {
+    if (!stopped) send({type:'error', text: String(err.message || err)});
+  }
+  if (!stopped) send({type:'done'});
+}
+
+self.onmessage = e => {
+  const m = e.data;
+  if (m.type === 'stop') stopped = true;
+  else if (m.type === 'levels') { Object.assign(levels, m.levels); if (m.analog) { for (const k in analog) delete analog[k]; Object.assign(analog, m.analog); } }
+  else if (m.type === 'run') {
+    pendingCode = m.code;
+    if (ready) execute();
+  }
+};
+
+(async () => {
+  try {
+    const { loadMicroPython } = await import(MP_URL);
+    mp = await loadMicroPython({
+      stdout: s => send({type:'out', text: s}),
+      stderr: s => send({type:'err', text: s}),
+    });
+    mp.registerJsModule('esp_hw', {
+      pin_init: pinInit, pin_write: pinWrite, pin_read: pinRead,
+      adc_read: adcRead, pwm_set: pwmSet, sleep: sleepJS,
+      wifi_connect: wifiConnect, wifi_status: wifiStatus, wifi_disconnect: wifiDisconnect, http: httpJS,
+    });
+    mp.runPython(PRELUDE);
+    ready = true;
+    send({type:'ready'});
+    if (pendingCode !== null) execute();
+  } catch (err) {
+    send({type:'fatal', text: String(err.message || err)});
+  }
+})();
+</script>
+
+<script type="module">
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const svg = $('board'), consoleEl = $('console'), codeEl = $('code'), alertsEl = $('alerts'),
+      pinsEl = $('pins'), statusEl = $('status');
+
+/* ---------- Module ESP32 : broches de la carte (DevKit, extrait) ---------- */
+const ESP_PINS = ['3V3','VIN','G36','G39','G34','G35','G32','G33','G25','G26','G27','G14','G12','GND1',
+                  'G13','G23','G22','G1','G3','G21','G19','G18','G5','G17','G16','G4','G0','G2','G15','GND2'];
+const VALID_GPIO = new Set([0,1,2,3,4,5,12,13,14,15,16,17,18,19,21,22,23,25,26,27,32,33,34,35,36,39]);
+const label = n => n.startsWith('GND') ? 'GND' : n.startsWith('G') ? 'IO' + n.slice(1) : n;
+
+/* ---------- Géométrie ---------- */
+const ROWS = ['a','b','c','d','e','f','g','h','i','j'];
+const COLS = Array.from({length:30}, (_, i) => i + 1);
+const colX = c => 340 + (c - 1) * 20;
+const rowY = r => { const i = ROWS.indexOf(r); return 140 + i * 20 + (i >= 5 ? 20 : 0); };
+
+/* ---------- État ---------- */
+let NODES = {};           // id -> {x, y, base}
+let nodeEls = {};         // id -> élément SVG
+let parent = {};          // union-find
+let levels = {};          // racine -> 1 | 0 | undefined
+let warnings = [];
+let dirty = true;
+let pending = false;
+let pinState = {};        // n -> {mode:'in'|'out', value, pull}, alimenté par le worker
+let wires = [];   // aucun fil préposé : tu câbles toi-même, les voyants suivent
+const buttons = { BTN: {p1:'BTN1', p2:'BTN2', pressed:false}, BTN_B: {p1:'BTN3', p2:'BTN4', pressed:false} };
+let selected = -1, drag = null, pendingFrom = null;
+let worker = null;
+const past = [], future = [];   // historique annuler / remettre
+
+/* ---------- Construction du SVG ---------- */
+function el(tag, attrs = {}, parentEl) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parentEl) parentEl.appendChild(e);
+  return e;
+}
+// Ordre des couches : les fils sont visibles au-dessus de la plaque ; le tap sur un point est prioritaire (voir pointerdown)
+const gBoard = el('g', {}, svg), gHoles = el('g', {}, svg), gEsp = el('g', {}, svg),
+      gTray = el('g', {}, svg), gWires = el('g', {}, svg), gTemp = el('g', {}, svg);
+
+function addNode(id, x, y, r, base, parentEl) {
+  NODES[id] = {x, y, base};
+  nodeEls[id] = el('circle', {cx:x, cy:y, r:r, fill:base, 'data-node':id}, parentEl);
+  return nodeEls[id];
+}
+
+// Plaque d'essai
+el('rect', {x:300, y:50, width:660, height:370, rx:10, fill:'#e2e8f0'}, gBoard);
+const railDefs = [['RP1',70,'+'],['RM1',90,'−'],['RP2',380,'+'],['RM2',400,'−']];
+railDefs.forEach(([k, y, s]) => {
+  el('text', {x:312, y:y+4, 'font-size':12, fill:'#334155'}, gBoard).textContent = s;
+  el('text', {x:964, y:y+4, 'font-size':9, fill:'#334155'}, gBoard).textContent = k;
+});
+COLS.forEach(c => {
+  ROWS.forEach(r => addNode(c + r, colX(c), rowY(r), 5, '#0b1220', gHoles));
+  railDefs.forEach(([k, y]) => addNode(`${k}_${c}`, colX(c), y, 4, '#0b1220', gHoles));
+  el('text', {x:colX(c)-4, y:128, 'font-size':9, fill:'#334155'}, gBoard).textContent = c;
+  el('text', {x:colX(c)-4, y:62, 'font-size':8, fill:'#334155'}, gBoard).textContent = c;
+  el('text', {x:colX(c)-4, y:416, 'font-size':8, fill:'#334155'}, gBoard).textContent = c;
+});
+ROWS.forEach(r => {
+  el('text', {x:322, y:rowY(r)+4, 'font-size':10, fill:'#334155'}, gBoard).textContent = r;
+});
+
+// Module ESP32
+el('rect', {x:186, y:40, width:54, height:484, rx:10, fill:'#166534', stroke:'#14532d', 'stroke-width':2}, gEsp);
+el('text', {x:213, y:30, 'text-anchor':'middle', fill:'#e2e8f0', 'font-size':12}, gEsp).textContent = 'ESP32';
+ESP_PINS.forEach((n, i) => {
+  const y = 50 + i * 16;
+  addNode(n, 240, y, 5, '#fbbf24', gEsp);
+  el('text', {x:226, y:y+4, 'text-anchor':'end', 'font-size':10, fill:'#f0fdf4'}, gEsp).textContent = label(n);
+});
+
+// Tiroir de composants
+const TRAY_X = 262, TRAY_W = 736;
+const trayRect = el('rect', {x:TRAY_X, y:455, width:TRAY_W, height:70, rx:10, fill:'#1e293b'}, gTray);
+el('text', {x:TRAY_X + 4, y:448, fill:'#94a3b8', 'font-size':12}, gTray).textContent = 'Composants';
+// Composants : chaque groupe n'est affiché que si le cours en a besoin
+const compG = {}, compNodes = {};
+function comp(name, nodes) {
+  compG[name] = el('g', {}, gTray);
+  compNodes[name] = nodes;
+  return compG[name];
+}
+// Attaches en HAUT de chaque composant (y = 470) : les fils venant de la plaque ne passent plus sur le corps du composant
+const PY = 470;
+function addLed(name, a, k, x, labA, labK) {
+  const g = comp(name, [a, k]);
+  el('path', {d:`M${x} ${PY} L${x+12} 488 M${x+40} ${PY} L${x+28} 488`, stroke:'#94a3b8', 'stroke-width':2, fill:'none'}, g);
+  const c = el('circle', {cx:x+20, cy:497, r:10, fill:'#334155', stroke:'#64748b'}, g);
+  addNode(a, x, PY, 5, '#f59e0b', g);
+  addNode(k, x+40, PY, 5, '#f59e0b', g);
+  el('text', {x:x-10, y:516, 'font-size':9, fill:'#94a3b8'}, g).textContent = labA;
+  el('text', {x:x+30, y:516, 'font-size':9, fill:'#94a3b8'}, g).textContent = labK;
+  return c;
+}
+function addBtn(name, id, p1, p2, x) {
+  const g = comp(name, [p1, p2]);
+  el('path', {d:`M${x} ${PY} L${x+14} 488 M${x+40} ${PY} L${x+42} 488`, stroke:'#94a3b8', 'stroke-width':2, fill:'none'}, g);
+  const r = el('rect', {x:x+10, y:488, width:36, height:20, rx:4, fill:'#64748b', 'data-btn':id}, g);
+  addNode(p1, x, PY, 5, '#f59e0b', g);
+  addNode(p2, x+40, PY, 5, '#f59e0b', g);
+  el('text', {x:x-8, y:516, 'font-size':9, fill:'#94a3b8'}, g).textContent = p1;
+  el('text', {x:x+32, y:516, 'font-size':9, fill:'#94a3b8'}, g).textContent = p2;
+  return r;
+}
+function addRes(name, a, k, x) {
+  const g = comp(name, [a, k]);
+  el('path', {d:`M${x} ${PY} L${x+10} 486 M${x+30} 486 L${x+40} ${PY}`, stroke:'#94a3b8', 'stroke-width':2, fill:'none'}, g);
+  el('rect', {x:x+8, y:486, width:24, height:12, rx:3, fill:'#d6c7a1'}, g);
+  el('rect', {x:x+13, y:486, width:3, height:12, fill:'#b91c1c'}, g);
+  el('rect', {x:x+19, y:486, width:3, height:12, fill:'#b91c1c'}, g);
+  el('rect', {x:x+25, y:486, width:3, height:12, fill:'#92400e'}, g);
+  addNode(a, x, PY, 5, '#f59e0b', g);
+  addNode(k, x+40, PY, 5, '#f59e0b', g);
+  el('text', {x:x+20, y:508, 'text-anchor':'middle', 'font-size':8, fill:'#94a3b8'}, g).textContent = '220 Ω';
+  el('text', {x:x-6, y:516, 'font-size':9, fill:'#94a3b8'}, g).textContent = a;
+  el('text', {x:x+30, y:516, 'font-size':9, fill:'#94a3b8'}, g).textContent = k;
+}
+const burned = [false, false];   // LED grillées (sans résistance)
+const leds = [
+  {a:'LEDA', k:'LEDK', el:addLed('led1', 'LEDA', 'LEDK', 200, 'LEDA (+)', 'LEDK (−)')},
+  {a:'LED2A', k:'LED2K', el:addLed('led2', 'LED2A', 'LED2K', 410, 'LED2A (+)', 'LED2K (−)')},
+];
+addRes('res1', 'R1A', 'R1B', 290);
+addRes('res2', 'R2A', 'R2B', 500);
+const btnEls = {
+  BTN:  addBtn('btn1', 'BTN',  'BTN1', 'BTN2', 350),
+  BTN_B: addBtn('btn2', 'BTN_B', 'BTN3', 'BTN4', 560),
+};
+let soil = 60;   // humidité du sol en % (curseur)
+let sensorEl = null, pumpEl = null;
+function addSoil(name, x) {
+  const g = comp(name, ['SVCC', 'SGND', 'SOUT']);
+  el('rect', {x:x-10, y:483, width:80, height:14, rx:3, fill:'#78350f'}, g);
+  el('path', {d:`M${x} ${PY} L${x} 483 M${x+30} ${PY} L${x+30} 483 M${x+60} ${PY} L${x+60} 483`, stroke:'#94a3b8', 'stroke-width':2}, g);
+  sensorEl = el('rect', {x:x+14, y:487, width:32, height:6, rx:2, fill:'#a16207'}, g);
+  ['SVCC','SGND','SOUT'].forEach((id, i) => {
+    addNode(id, x + i * 30, PY, 5, '#f59e0b', g);
+    el('text', {x:x + i * 30 - 12, y:516, 'font-size':9, fill:'#94a3b8'}, g).textContent = id;
+  });
+  el('text', {x:x-10, y:507, 'font-size':8, fill:'#94a3b8'}, g).textContent = 'Capteur humidité sol';
+}
+function addRelay(name, x) {
+  const g = comp(name, ['RVCC', 'RGND', 'RIN']);
+  el('path', {d:`M${x} ${PY} L${x} 482 M${x+30} ${PY} L${x+30} 482 M${x+60} ${PY} L${x+60} 482`, stroke:'#94a3b8', 'stroke-width':2}, g);
+  el('rect', {x:x-10, y:482, width:80, height:22, rx:4, fill:'#1d4ed8'}, g);
+  el('text', {x:x+30, y:497, 'text-anchor':'middle', 'font-size':10, fill:'#e2e8f0'}, g).textContent = 'RELAIS';
+  ['RVCC','RGND','RIN'].forEach((id, i) => {
+    addNode(id, x + i * 30, PY, 5, '#f59e0b', g);
+    el('text', {x:x + i * 30 - 12, y:516, 'font-size':9, fill:'#94a3b8'}, g).textContent = id;
+  });
+  pumpEl = el('circle', {cx:x+102, cy:492, r:16, fill:'#334155', stroke:'#64748b', 'stroke-width':2}, g);
+  el('text', {x:x+102, y:496, 'text-anchor':'middle', 'font-size':9, fill:'#e2e8f0'}, g).textContent = 'POMPE';
+}
+addSoil('soil', 650);
+addRelay('relay', 790);
+let visibleComps = new Set(['led1', 'btn1']);
+// Positions d'origine des points de chaque composant, pour pouvoir les déplacer (bac à sable : deux lignes)
+const origPos = {};
+for (const n in compNodes) compNodes[n].forEach(id => { origPos[id] = {x: NODES[id].x, y: NODES[id].y}; });
+// Étendue de chaque composant (gauche/droite par rapport à son origine, noms des points compris)
+const EXT = {led1:[-10,68], res1:[-6,64], btn1:[-8,62], led2:[-10,76], res2:[-6,64], btn2:[-8,62], soil:[-12,72], relay:[-12,118]};
+const ORDER = ['led1','res1','btn1','led2','res2','btn2','soil','relay'];
+// Une seule ligne : les composants visibles sont répartis régulièrement dans le tiroir, sans jamais passer sous l'ESP32
+function applyLayout() {
+  const vis = ORDER.filter(n => visibleComps.has(n));
+  const pad = 16, avail = TRAY_W - 2 * pad;
+  const total = vis.reduce((t, n) => t + EXT[n][1] - EXT[n][0], 0);
+  const gap = vis.length > 1 ? Math.min(28, (avail - total) / (vis.length - 1)) : 0;
+  let cur = TRAY_X + pad + (avail - (total + gap * Math.max(0, vis.length - 1))) / 2;
+  ORDER.forEach(n => {
+    let dx = 0;
+    if (visibleComps.has(n)) {
+      const base = origPos[compNodes[n][0]].x;
+      dx = cur - EXT[n][0] - base;
+      cur += EXT[n][1] - EXT[n][0] + gap;
+    }
+    if (dx) compG[n].setAttribute('transform', 'translate(' + dx + ' 0)'); else compG[n].removeAttribute('transform');
+    compNodes[n].forEach(id => { NODES[id].x = origPos[id].x + dx; NODES[id].y = origPos[id].y; });
+  });
+  trayRect.setAttribute('height', 70);
+  svg.setAttribute('viewBox', '176 22 826 510');
+}
+function setComps(list) {
+  visibleComps = new Set(list);
+  for (const n in compG) compG[n].setAttribute('display', visibleComps.has(n) ? 'inline' : 'none');
+  for (const n in compNodes) compNodes[n].forEach(id => { NODES[id].comp = n; });
+}
+
+/* ---------- Connectivité (union-find) ---------- */
+function find(x) {
+  if (parent[x] === undefined) parent[x] = x;
+  while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }
+  return x;
+}
+function union(a, b) { const ra = find(a), rb = find(b); if (ra !== rb) parent[ra] = rb; }
+function unionAll(list) { for (let i = 1; i < list.length; i++) union(list[0], list[i]); }
+
+const RES = [['R1A', 'R1B'], ['R2A', 'R2B']];
+let parentW = {}, levelsW = {};
+function findW(x) {
+  if (parentW[x] === undefined) parentW[x] = x;
+  while (parentW[x] !== x) { parentW[x] = parentW[parentW[x]]; x = parentW[x]; }
+  return x;
+}
+// merge=false : résistances ouvertes (niveaux « forts ») ; merge=true : résistances conductrices (courant limité)
+function analyze(merge) {
+  const par = {};
+  const f = x => { if (par[x] === undefined) par[x] = x; while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  const u = (a, b) => { const ra = f(a), rb = f(b); if (ra !== rb) par[ra] = rb; };
+  const ua = list => { for (let i = 1; i < list.length; i++) u(list[0], list[i]); };
+  COLS.forEach(c => {
+    ua(ROWS.slice(0, 5).map(r => c + r));   // a-e
+    ua(ROWS.slice(5).map(r => c + r));      // f-j
+  });
+  ['RP1','RM1','RP2','RM2'].forEach(k => ua(COLS.map(c => `${k}_${c}`)));
+  wires.forEach(w => u(w.a, w.b));
+  Object.values(buttons).forEach(b => { if (b.pressed) u(b.p1, b.p2); });
+  if (merge) RES.forEach(([a, b]) => u(a, b));
+
+  const nets = {};
+  for (const id in NODES) { const r = f(id); (nets[r] = nets[r] || []).push(id); }
+
+  const drivers = {}, pulls = {};
+  for (const n in pinState) {
+    const p = pinState[n], r = f('G' + n);
+    if (p.mode === 'out') (drivers[r] = drivers[r] || []).push(p.value);
+    else if (p.pull) (pulls[r] = pulls[r] || []).push(p.pull);
+  }
+
+  const lv = {}, warn = [];
+  for (const r in nets) {
+    const mem = nets[r];
+    const hasV = mem.includes('3V3') || mem.includes('VIN');
+    const hasG = mem.some(m => m.startsWith('GND'));
+    const d = drivers[r] || [];
+    const hi = d.includes(1), lo = d.includes(0);
+    let l;
+    if (hi && lo) warn.push('Conflit : une sortie HIGH et une sortie LOW sont reliées entre elles.');
+    else if (hi || lo) {
+      l = hi ? 1 : 0;
+      if (hi && hasG) warn.push('Court-circuit : une sortie HIGH est reliée à GND.');
+      if (lo && hasV) warn.push('Court-circuit : une sortie LOW est reliée au 3V3.');
+    }
+    else if (hasV && hasG) warn.push('Court-circuit : 3V3 relié à GND.');
+    else if (hasV) l = 1;
+    else if (hasG) l = 0;
+    else if (pulls[r]) l = pulls[r].includes(2) ? 1 : 0;
+    lv[r] = l;
+  }
+  return {par, lv, warn};
+}
+function solve() {
+  const strong = analyze(false), weak = analyze(true);
+  parent = strong.par;
+  levels = strong.lv;
+  parentW = weak.par;
+  levelsW = weak.lv;
+  warnings = [...new Set(strong.warn)];
+  dirty = false;
+}
+
+function levelOf(id) { if (dirty) solve(); return levels[find(id)]; }
+function levelOfW(id) { if (dirty) solve(); return levelsW[findW(id)]; }
+const powered = (v, g) => levelOf(v) === 1 && levelOf(g) === 0;
+// Capteur de sol : sortie haute quand le sol est sec (comme un vrai capteur)
+function analogOf(id) {
+  if (!visibleComps.has('soil') || !powered('SVCC', 'SGND')) return undefined;
+  return find(id) === find('SOUT') ? Math.round((100 - soil) / 100 * 65535) : undefined;
+}
+
+/* ---------- Journal ---------- */
+function log(kind, text) {
+  const s = document.createElement('span');
+  s.className = kind;
+  s.textContent = text + '\n';
+  consoleEl.appendChild(s);
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+
+/* ---------- Rendu ---------- */
+const NAMES = {LEDA:'LED +', LEDK:'LED −', BTN1:'bouton (patte gauche)', BTN2:'bouton (patte droite)'};
+function nodeName(id) {
+  if (/^(RP1|RM1|RP2|RM2)_\d+$/.test(id)) return id;
+  if (/^\d+[a-j]$/.test(id)) return id;
+  if (/^(LEDA|LEDK|LED2A|LED2K|BTN[1-4]|R[12][AB]|SVCC|SGND|SOUT|RVCC|RGND|RIN)$/.test(id)) return id;
+  if (ESP_PINS.includes(id)) return label(id);
+  return id;
+}
+/* ---------- Règles de câblage : où un fil peut aller ---------- */
+const isBoard = id => /^\d+[a-j]$/.test(id) || /^(RP1|RM1|RP2|RM2)_\d+$/.test(id);
+const isModule = id => ESP_PINS.includes(id);
+// Retourne '' si le fil est possible, sinon la raison
+function why(from, to) {
+  if (from === to) return '';
+  if (dirty) solve();
+  if (!isBoard(from) && !isBoard(to)) {
+    return isModule(from) && isModule(to)
+      ? 'Deux broches de l’ESP32 ne se relient pas directement : passe par la plaque.'
+      : 'Un fil doit toucher la plaque (un trou ou un rail).';
+  }
+  if (find(from) === find(to)) return 'Déjà reliés entre eux : ce fil ne servirait à rien.';
+  return '';
+}
+let flashMsg = '', flashT = null, flashGood = false;
+function flash(m, good) {
+  flashMsg = m; flashGood = !!good;
+  clearTimeout(flashT);
+  flashT = setTimeout(() => { flashMsg = ''; scheduleRender(); }, good ? 4500 : 2600);
+  scheduleRender();
+}
+/* ---------- Couleurs automatiques des fils (convention) ----------
+   rouge = alimentation (3V3, VIN, rails +) · noir = masse (GND, rails −)
+   autre couleur = signal, une couleur par broche IO · orange = liaison entre composants */
+const isPower = id => id === '3V3' || id === 'VIN' || /^RP[12]_\d+$/.test(id);
+const isGround = id => /^GND/.test(id) || /^RM[12]_\d+$/.test(id);
+const PIN_COLORS = {2:'#22c55e', 4:'#facc15', 15:'#3b82f6', 18:'#a855f7', 27:'#ec4899', 34:'#06b6d4'};   // broches des cours : une couleur fixe chacune
+const SIGNAL_COLORS = ['#84cc16', '#14b8a6', '#a16207', '#8b5cf6', '#0ea5e9', '#d946ef', '#65a30d', '#0d9488'];   // autres broches
+const COLOR_POWER = '#ef4444', COLOR_GROUND = '#111827', COLOR_LINK = '#f97316';
+let netColors = {};
+function buildNetColors() {
+  const info = {};
+  for (const id in NODES) {
+    const r = find(id);
+    const i = info[r] = info[r] || {power:false, ground:false, gpio:null};
+    if (isPower(id)) i.power = true;
+    else if (isGround(id)) i.ground = true;
+    else if (/^G\d+$/.test(id)) i.gpio = +id.slice(1);
+  }
+  netColors = {};
+  for (const r in info) {
+    const i = info[r];
+    netColors[r] = i.power ? COLOR_POWER
+                 : i.ground ? COLOR_GROUND
+                 : i.gpio !== null ? (PIN_COLORS[i.gpio] || SIGNAL_COLORS[i.gpio % SIGNAL_COLORS.length])
+                 : COLOR_LINK;
+  }
+}
+const colorOfNode = id => netColors[find(id)] || COLOR_LINK;
+const curve = (A, B) => `M${A.x} ${A.y} Q${(A.x + B.x) / 2} ${Math.max(A.y, B.y) + 50} ${B.x} ${B.y}`;
+
+function render() {
+  if (dirty) solve();
+  for (const id in nodeEls) {
+    const lv = levels[find(id)];
+    nodeEls[id].setAttribute('fill', lv === 1 ? '#dc2626' : lv === 0 ? '#2563eb' : NODES[id].base);
+  }
+  const from = pendingFrom || (drag && drag.type === 'wire' ? drag.from : null);
+  for (const id in nodeEls) {
+    const n = nodeEls[id];
+    if (NODES[id].comp && !visibleComps.has(NODES[id].comp)) continue;
+    if (!from) { n.setAttribute('opacity', 1); n.setAttribute('stroke', 'none'); continue; }
+    const ok = id === from || !why(from, id);
+    n.setAttribute('opacity', ok ? 1 : 0.15);
+    n.setAttribute('stroke', id === from ? '#ffffff' : ok ? '#22c55e' : 'none');
+    n.setAttribute('stroke-width', id === from ? 3 : 2);
+  }
+  leds.forEach((l, i) => {
+    const conduct = levelOfW(l.a) === 1 && levelOfW(l.k) === 0;           // courant (même limité)
+    const direct = levelOf(l.a) === 1 && levelOf(l.k) === 0;              // courant sans résistance
+    if (direct && visibleComps.has(i ? 'led2' : 'led1') && !burned[i]) {
+      burned[i] = true;
+      log('err', `💥 LED${i + 1} grillée : elle a reçu le courant sans résistance ! Appuie sur ⟲ pour la remplacer.`);
+    }
+    l.el.setAttribute('fill', burned[i] ? '#0f0f0f' : conduct ? '#fde047' : '#334155');
+    l.el.setAttribute('stroke', burned[i] ? '#ef4444' : '#64748b');
+  });
+  if (visibleComps.has('relay')) {
+    const on = powered('RVCC', 'RGND') && levelOf('RIN') === 1;
+    pumpEl.setAttribute('fill', on ? '#38bdf8' : '#334155');
+    pumpEl.setAttribute('class', on ? 'pump-on' : '');
+  }
+  if (sensorEl) sensorEl.setAttribute('fill', soil < 35 ? '#a16207' : soil < 70 ? '#713f12' : '#3b2008');
+  for (const k in buttons) btnEls[k].setAttribute('fill', buttons[k].pressed ? '#22c55e' : '#64748b');
+
+  buildNetColors();
+  let wh = '';
+  wires.forEach((w, i) => {
+    const A = NODES[w.a], B = NODES[w.b];
+    if (!A || !B) return;
+    const d = curve(A, B);
+    const sel = i === selected ? ' stroke-dasharray="8 4"' : '';
+    wh += `<path d="${d}" stroke="transparent" stroke-width="14" fill="none" pointer-events="stroke" data-wire="${i}"/>`;
+    wh += `<path d="${d}" stroke="#ffffff" stroke-opacity=".55" stroke-width="8" fill="none" stroke-linecap="round" pointer-events="none"/>`;
+    wh += `<path d="${d}" stroke="${colorOfNode(w.a)}" stroke-width="5" fill="none" stroke-linecap="round" pointer-events="none"${sel}/>`;
+  });
+  gWires.innerHTML = wh;
+
+  let th = '';
+  if (drag && drag.cur) {
+    if (drag.type === 'wire') {
+      const A = NODES[drag.from];
+      th = `<path d="M${A.x} ${A.y} L${drag.cur.x} ${drag.cur.y}" stroke="${colorOfNode(drag.from)}" stroke-width="5" stroke-dasharray="4 4" fill="none"/>`;
+    } else if (drag.type === 'handle') {
+      const w = wires[drag.idx];
+      if (w) {
+        const O = NODES[drag.end === 'a' ? w.b : w.a];
+        th = `<path d="M${O.x} ${O.y} L${drag.cur.x} ${drag.cur.y}" stroke="${colorOfNode(w.a)}" stroke-width="5" stroke-dasharray="4 4" fill="none"/>`;
+      }
+    }
+  }
+  if (pendingFrom && NODES[pendingFrom]) {
+    const P = NODES[pendingFrom];
+    th += `<circle cx="${P.x}" cy="${P.y}" r="11" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>`;
+  }
+  gTemp.innerHTML = th;
+
+  $('tip').textContent = flashMsg || (pendingFrom
+    ? `Départ : ${nodeName(pendingFrom)} — points verts : possibles · grisés : impossibles · retape le départ pour annuler`
+    : '');
+  $('tip').style.color = flashMsg ? (flashGood ? '#86efac' : '#f87171') : '#fde047';
+  $('del').disabled = selected < 0;
+  $('clear').disabled = !wires.length;
+  $('undo').disabled = !past.length;
+  $('redo').disabled = !future.length;
+  $('stop').disabled = !worker;
+  updateLesson();
+
+  // Envoi des niveaux électriques au worker (pour que digitalRead / Pin.value() les voient)
+  if (worker) {
+    const lv = {};
+    const an = {};
+    for (const n of VALID_GPIO) {
+      lv[n] = levelOf('G' + n) === 1 ? 1 : 0;
+      const a = analogOf('G' + n);
+      if (a !== undefined) an[n] = a;
+    }
+    worker.postMessage({type:'levels', levels: lv, analog: an});
+  }
+
+  const entries = Object.entries(pinState);
+  pinsEl.textContent = entries.length
+    ? entries.map(([n, p]) => {
+        const v = p.mode === 'out' ? p.value : levelOf('G' + n);
+        return `IO${n} ${p.mode === 'out' ? 'sortie' : 'entrée'} : ${v === undefined ? 'flottante' : v}`;
+      }).join('\n')
+    : 'Aucune broche configurée.';
+  pinsEl.textContent += '\n' + Object.entries(buttons).filter(([k]) => k === 'BTN' || visibleComps.has('btn2')).map(([k, b]) => `${k} : ${b.pressed ? 'appuyé' : 'relâché'}`).join('\n');
+
+  alertsEl.innerHTML = '';
+  burned.forEach((b, i) => { if (b && visibleComps.has(i ? 'led2' : 'led1')) warnings.push(`LED${i + 1} grillée : il manquait la résistance. Appuie sur ⟲ pour la remplacer.`); });
+  warnings.forEach(w => {
+    const d = document.createElement('div');
+    d.className = 'warn';
+    d.textContent = '⚠ ' + w;
+    alertsEl.appendChild(d);
+  });
+}
+
+function scheduleRender() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => { pending = false; render(); });
+}
+function changed() { dirty = true; scheduleRender(); }
+
+/* ---------- Sauvegarde locale (fils, code, voyants du cours) ---------- */
+const KEY = 'esp32lab.v2';
+let store = {cur: 0, lessons: {}};   // lessons[id] = {wires, code, done}
+function save() {
+  try {
+    store.cur = cur;
+    store.lessons[LESSONS[cur].id] = {wires, code: codeEl.value, done: lessonDone};
+    localStorage.setItem(KEY, JSON.stringify(store));
+  } catch (e) {}
+}
+function loadStore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && s.lessons) store = s;
+    if (store.ver !== 3) {   // ancien câblage sans résistance : on repart de zéro pour les cours 1 et 2
+      ['c1', 'c2'].forEach(k => { if (store.lessons[k]) { store.lessons[k].wires = []; store.lessons[k].done = []; } });
+      store.ver = 3;
+    }
+  } catch (e) {}
+}
+
+/* ---------- Interaction (souris et tactile) ---------- */
+function pt(e) {
+  const p = svg.createSVGPoint();
+  p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+function nearest(p, max = 18, ok = null) {
+  let best = null, bd = max;
+  for (const id in NODES) {
+    if (NODES[id].comp && !visibleComps.has(NODES[id].comp)) continue;
+    if (ok && !ok(id)) continue;
+    const d = Math.hypot(NODES[id].x - p.x, NODES[id].y - p.y);
+    if (d < bd) { bd = d; best = id; }
+  }
+  return best;
+}
+
+const TAP_DIST = 10;
+
+svg.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  svg.setPointerCapture(e.pointerId);
+  const t = e.target;
+  const p = pt(e);
+  const okFor = pendingFrom ? (id => id === pendingFrom || !why(pendingFrom, id)) : null;
+  // La recherche « au plus proche » ignore le point de départ : seul un tap exact dessus l'annule
+  const near = nearest(p, 18, pendingFrom ? (id => id !== pendingFrom && !why(pendingFrom, id)) : null);
+  const tn = t.dataset.node;
+  if (pendingFrom && tn && !okFor(tn) && !near) {
+    drag = {type:'bad', msg: why(pendingFrom, tn)};
+  } else if (t.dataset.handle !== undefined) {
+    const [i, end] = t.dataset.handle.split(':');
+    drag = {type:'handle', idx:+i, end, start:p, moved:false};
+    selected = +i;
+  } else if (t.dataset.wire !== undefined && !near) {
+    selected = +t.dataset.wire;
+    pendingFrom = null;
+  } else if (t.dataset.btn !== undefined) {
+    buttons[t.dataset.btn].pressed = true;
+    drag = {type:'btn', id:t.dataset.btn};
+    changed();
+  } else if (t.dataset.node !== undefined || near) {
+    drag = {type:'wire', from: (tn && (!okFor || okFor(tn))) ? tn : near, start:p, moved:false};
+  } else {
+    // Vide : ne désélectionne qu'au tap, pas pendant un défilement
+    drag = {type:'empty', start:p, moved:false};
+  }
+  scheduleRender();
+});
+
+svg.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = pt(e);
+  drag.cur = p;
+  if (drag.start && Math.hypot(p.x - drag.start.x, p.y - drag.start.y) > TAP_DIST) drag.moved = true;
+  scheduleRender();
+});
+
+function endDrag(e) {
+  if (!drag) return;
+  const before = JSON.stringify(wires);
+  const p = pt(e);
+  const target = nearest(p, 18, drag.type === 'wire' ? (id => !why(drag.from, id)) : null);
+  if (drag.type === 'bad') flash(drag.msg);
+  if (drag.type === 'empty' && !drag.moved) {
+    selected = -1;
+    pendingFrom = null;
+  }
+  if (drag.type === 'wire') {
+    if (!drag.moved) {
+      // Tap : premier tap = départ, second tap = arrivée
+      if (pendingFrom === null) pendingFrom = drag.from;
+      else {
+        const r = pendingFrom !== drag.from ? why(pendingFrom, drag.from) : '';
+        if (r) { flash(r); drag = null; changed(); return; }
+        if (pendingFrom !== drag.from) {
+          wires.push({a: pendingFrom, b: drag.from});
+          selected = wires.length - 1;
+        }
+        pendingFrom = null;
+      }
+    } else if (target && target !== drag.from) {
+      wires.push({a: drag.from, b: target});
+      selected = wires.length - 1;
+      pendingFrom = null;
+    }
+  }
+  if (drag.type === 'handle' && drag.moved && target) {
+    wires[drag.idx][drag.end] = target;
+  }
+  if (drag.type === 'btn') buttons[drag.id].pressed = false;
+  drag = null;
+  if (JSON.stringify(wires) !== before) commit(before);
+  changed();
+}
+
+// Un défilement annule le geste en cours sans rien changer (la sélection reste)
+function cancelDrag() {
+  if (drag && drag.type === 'btn') buttons[drag.id].pressed = false;
+  drag = null;
+  changed();
+}
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', cancelDrag);
+// Relâche le bouton même si le doigt sort de la plaque ou si le geste est interrompu
+const releaseAll = () => { for (const k in buttons) buttons[k].pressed = false; changed(); };
+window.addEventListener('pointerup', releaseAll);
+window.addEventListener('pointercancel', releaseAll);
+
+/* ---------- Worker simulé + PWA simulée (cours 4) ---------- */
+const SIM_HOST = 'https://arroseur.example.workers.dev', SIM_TOKEN = 'secret-lab-123';
+const sim = {mode:'auto', valeur:null, pompe:null, vu:null};
+const netLines = [];
+function resetSim() { sim.mode = 'auto'; sim.valeur = null; sim.pompe = null; sim.vu = null; netLines.length = 0; renderNet(); }
+function netPush(line) {
+  netLines.push(new Date().toLocaleTimeString() + '  ' + line);
+  if (netLines.length > 30) netLines.shift();
+  renderNet();
+}
+// Même contrat que le vrai Worker : POST /mesure et GET /ordre, jeton dans l'en-tête Authorization
+function simFetch(method, url, body, headers) {
+  if (!url.startsWith(SIM_HOST)) return {error:'[Errno -2] adresse inconnue'};
+  const path = url.slice(SIM_HOST.length) || '/';
+  let h = {};
+  try { h = JSON.parse(headers || '{}'); } catch (e) {}
+  let status = 200, out = {};
+  if ((h.Authorization || h.authorization) !== 'Bearer ' + SIM_TOKEN) { status = 401; out = {error:'non autorisé'}; }
+  else if (method === 'POST' && path === '/mesure') {
+    try { const b = JSON.parse(body); sim.valeur = b.valeur; sim.pompe = b.pompe; sim.vu = Date.now(); out = {ok:true}; }
+    catch (e) { status = 400; out = {error:'JSON invalide'}; }
+  }
+  else if (method === 'GET' && path === '/ordre') out = {mode: sim.mode};
+  else { status = 404; out = {error:'introuvable'}; }
+  netPush(`${method} ${path} → ${status}`);
+  return {status, body: JSON.stringify(out)};
+}
+function renderNet() {
+  const box = $('pwaBox');
+  if (!box || box.style.display === 'none') return;
+  let info = 'Aucune mesure reçue.';
+  if (sim.vu !== null) {
+    const hum = Math.round(100 - sim.valeur / 65535 * 100);
+    info = `Humidité : ${hum} % · pompe : ${sim.pompe ? 'ON' : 'OFF'} · mesure reçue il y a ${Math.round((Date.now() - sim.vu) / 1000)} s`;
+  }
+  $('pwaInfo').textContent = info;
+  $('netLog').textContent = netLines.length ? netLines.join('\n') : '(aucune requête)';
+  [['mAuto', 'auto'], ['mOn', 'on'], ['mOff', 'off']].forEach(([id, m]) => $(id).classList.toggle('on', sim.mode === m));
+}
+[['mAuto', 'auto'], ['mOn', 'on'], ['mOff', 'off']].forEach(([id, m]) => $(id).addEventListener('click', () => { sim.mode = m; renderNet(); }));
+setInterval(renderNet, 1000);
+
+/* ---------- Gestion du worker ---------- */
+const WORKER_URL = URL.createObjectURL(new Blob([$('wsrc').textContent], {type:'text/javascript'}));
+const warnedInfo = new Set();
+
+function handleMsg(e) {
+  const m = e.data;
+  switch (m.type) {
+    case 'ready':   statusEl.textContent = 'En cours…'; break;
+    case 'init':    pinState[m.n] = {mode: m.mode === 1 ? 'out' : 'in', value: 0, pull: m.pull || 0}; changed(); break;
+    case 'write':   if (pinState[m.n]) pinState[m.n].value = m.v; changed(); break;
+    case 'out':     log('out', m.text); break;
+    case 'err':     log('err', m.text); break;
+    case 'warn':    log('warn', '⚠ ' + m.text); break;
+    case 'info':    if (!warnedInfo.has(m.text)) { warnedInfo.add(m.text); log('info', m.text); } break;
+    case 'error':   log('err', m.text); break;
+    case 'fatal':   log('err', 'MicroPython : ' + m.text); statusEl.textContent = 'Échec du chargement'; break;
+    case 'done':    statusEl.textContent = 'Terminé'; log('info', '— fin du programme —'); break;
+  }
+}
+
+function stopWorker() {
+  if (worker) { worker.terminate(); worker = null; }
+}
+
+// Certains environnements (aperçu sandbox) interdisent les Workers : on bascule alors sur le mode secours
+let inlineMode = false;
+// Le moteur tourne dans la page (pas de Worker) : les pauses sont asynchrones,
+// donc le bouton et Arrêter restent réactifs.
+function createRunner() {
+  inlineMode = false;
+  const fake = {};
+  const engine = new Function('postMessage', 'self', 'host', $('wsrc').textContent);
+  engine(m => handleMsg({data: m}), fake, {fetch: simFetch});
+  return {
+    postMessage: d => { if (fake.onmessage) fake.onmessage({data: d}); },
+    terminate: () => { if (fake.onmessage) fake.onmessage({data: {type:'stop'}}); }
+  };
+}
+
+function startRun() {
+  stopWorker();
+  pinState = {};
+  consoleEl.textContent = '';
+  warnedInfo.clear();
+  resetSim();
+  statusEl.textContent = 'Chargement…';
+  worker = createRunner();
+  worker.postMessage({type:'run', code: codeEl.value});
+  changed();
+}
+
+function stopRun() {
+  if (!worker) return;
+  stopWorker();
+  pinState = {};   // les sorties retombent : la LED s'éteint
+  statusEl.textContent = 'Arrêté';
+  log('info', '— arrêté par l’utilisateur —');
+  changed();
+}
+
+/* ---------- Boutons ---------- */
+codeEl.value = `from machine import Pin
+import time
+
+led = Pin(2, Pin.OUT)   # LED sur IO2 (fils préchargés)
+
+for i in range(3):
+    led.toggle()
+    time.sleep(0.3)
+    led.toggle()
+    time.sleep(0.3)
+
+print("Terminé")
+`;
+
+$('run').addEventListener('click', startRun);
+$('stop').addEventListener('click', stopRun);
+$('reset').addEventListener('click', () => {
+  burned.fill(false);
+  stopWorker();
+  pinState = {};
+  consoleEl.textContent = '';
+  statusEl.textContent = 'Prêt';
+  changed();
+});
+/* ---------- Annuler / Remettre ---------- */
+function commit(before) {
+  past.push(before);
+  if (past.length > 100) past.shift();
+  future.length = 0;
+  save();
+}
+function undo() {
+  if (!past.length) return;
+  future.push(JSON.stringify(wires));
+  wires = JSON.parse(past.pop());
+  selected = -1; pendingFrom = null;
+  save();
+  changed();
+}
+function redo() {
+  if (!future.length) return;
+  past.push(JSON.stringify(wires));
+  wires = JSON.parse(future.pop());
+  selected = -1; pendingFrom = null;
+  save();
+  changed();
+}
+/* ---------- Rapport pour diagnostic ---------- */
+function buildReport() {
+  const L = [];
+  L.push('=== RAPPORT ESP32 LAB ===');
+  L.push('Date : ' + new Date().toString());
+  L.push('Statut : ' + statusEl.textContent + (inlineMode ? ' (mode secours, pas de Worker)' : ''));
+  L.push('Navigateur : ' + navigator.userAgent);
+  L.push('');
+  L.push(`--- Fils posés (${wires.length}) ---`);
+  wires.forEach((w, i) => L.push(`${i + 1}. ${nodeName(w.a)}  <->  ${nodeName(w.b)}`));
+  L.push('');
+  L.push('--- Cours : ' + LESSONS[cur].title + ' ---');
+  L.push('--- LED grillées : ' + (burned.some(Boolean) ? burned.map((b, i) => b ? 'LED' + (i + 1) : '').filter(Boolean).join(', ') : 'aucune') + ' ---');
+  L.push('--- Broches ---');
+  L.push(pinsEl.textContent);
+  L.push('');
+  L.push('--- Cours ---');
+  LESSON.forEach((s, i) => {
+    const st = s.check ? (wireOK(s.check[0], s.check[1]) ? 'OK' : 'MANQUANT') : (lessonDone[i] ? 'fait' : 'à faire');
+    L.push(`${i + 1}. [${st}] ${s.t}`);
+  });
+  L.push('');
+  L.push('--- Réseau (Worker simulé) ---');
+  L.push(netLines.length ? netLines.join('\n') : '(aucune requête)');
+  L.push('');
+  L.push('--- Alertes ---');
+  L.push(warnings.length ? warnings.join('\n') : '(aucune)');
+  L.push('');
+  L.push('--- Code ---');
+  L.push(codeEl.value);
+  L.push('--- Console ---');
+  L.push(consoleEl.textContent || '(vide)');
+  return L.join('\n');
+}
+
+async function copyReport(btn) {
+  const text = buildReport();
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+  if (ok) {
+    btn.textContent = '✔';
+    setTimeout(() => { btn.textContent = '📋'; }, 1800);
+  } else {
+    // Le presse-papiers est bloqué ici : le rapport s'affiche, il suffit de le sélectionner
+    const r = $('report');
+    r.value = text;
+    r.style.display = 'block';
+    r.focus();
+    r.select();
+    btn.textContent = '✖';
+  }
+}
+$('copy').addEventListener('click', e => copyReport(e.currentTarget));
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  return ok;
+}
+$('copyCons').addEventListener('click', async e => {
+  const b = e.currentTarget, old = b.textContent;
+  const ok = await copyText(consoleEl.textContent || '(vide)');
+  b.textContent = ok ? '✔ Copié' : '✖ Bloqué';
+  setTimeout(() => { b.textContent = old; }, 1800);
+});
+$('paste').addEventListener('click', async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (!t) { flash('Le presse-papiers est vide.'); return; }
+    if (looksLikeProject(t)) { redirectProject(t); return; }
+    codeEl.value = t;
+    save();
+  } catch (e) {
+    codeEl.focus();
+    flash('Collage bloqué par le navigateur : appuie longuement dans la zone de code, puis Coller.');
+  }
+});
+
+$('undo').addEventListener('click', undo);
+$('redo').addEventListener('click', redo);
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z') { e.preventDefault(); undo(); }
+  if (k === 'y') { e.preventDefault(); redo(); }
+});
+
+$('del').addEventListener('click', () => {
+  if (selected < 0) return;
+  const before = JSON.stringify(wires);
+  wires.splice(selected, 1);
+  selected = -1;
+  commit(before);
+  changed();
+});
+$('clear').addEventListener('click', () => {
+  if (!wires.length) return;
+  const before = JSON.stringify(wires);
+  wires = [];
+  selected = -1;
+  commit(before);
+  changed();
+});
+
+/* ---------- Aide : noms techniques ---------- */
+const HELP = [
+  ['Trous de la plaque', [
+    ['12c', 'Colonne 12 (numéro écrit en haut), ligne c (lettre écrite à gauche). Colonnes 1 à 30, lignes a à j.'],
+    ['a–e', 'Dans une même colonne, les trous a, b, c, d, e sont reliés entre eux.'],
+    ['f–j', 'Dans une même colonne, les trous f, g, h, i, j sont reliés entre eux (séparés de a–e par le milieu).'],
+  ]],
+  ['Couleurs des fils (automatiques)', [
+    ['Rouge', 'Alimentation : 3V3, VIN, rails + (RP1, RP2).'],
+    ['Noir', 'Masse : GND, rails − (RM1, RM2).'],
+    ['Autres couleurs', 'Signal d’une broche IO : une couleur par broche : IO2 vert, IO4 jaune, IO15 bleu, IO18 pourpre, IO27 rose, IO34 cyan. Tous les fils du même signal ont la même couleur.'],
+    ['Orange', 'Liaison entre composants (par exemple résistance → LED), sans broche IO ni alimentation.'],
+    ['Pourquoi ?', 'Dans un vrai montage, on suit la couleur pour retrouver un signal et repérer d’un coup d’œil une erreur (rouge sur un rail −, par exemple).'],
+  ]],
+  ['Rails d’alimentation', [
+    ['RP1', 'Rail + du haut (ligne marquée +). Tous ses trous sont reliés.'],
+    ['RM1', 'Rail − du haut (ligne marquée −). Tous ses trous sont reliés.'],
+    ['RP2', 'Rail + du bas.'],
+    ['RM2', 'Rail − du bas.'],
+    ['RM1_12', 'Le trou du rail RM1 sous la colonne 12. Même principe pour RP1_5, RM2_20…'],
+  ]],
+  ['Broches de l’ESP32', null],
+  ['LED', [
+    ['LEDA', 'Anode de la LED 1 : le + (patte longue), va vers la sortie.'],
+    ['LEDK', 'Cathode de la LED 1 : le − (patte courte), va vers GND.'],
+    ['LED2A / LED2K', 'Anode et cathode de la LED 2 (cours 2).'],
+  ]],
+  ['Résistance', [
+    ['R1A / R1B', 'Les deux pattes de la résistance 1 (220 Ω). Sans sens : A et B sont équivalents.'],
+    ['R2A / R2B', 'Les deux pattes de la résistance 2 (cours 2).'],
+    ['Pourquoi ?', 'Elle limite le courant. Une LED reliée directement à une sortie grille : il faut toujours une résistance en série.'],
+  ]],
+  ['Boutons', [
+    ['BTN1 / BTN2', 'Les deux pattes du bouton 1. Appuyé, il les relie ; relâché, il les sépare.'],
+    ['BTN3 / BTN4', 'Les deux pattes du bouton 2 (cours 2). Dans le rapport il s’appelle BTN_B.'],
+  ]],
+  ['Capteur d’humidité du sol', [
+    ['SVCC', 'Alimentation du capteur (3V3).'],
+    ['SGND', 'Masse du capteur (GND).'],
+    ['SOUT', 'Sortie du capteur : valeur plus haute quand le sol est plus sec.'],
+  ]],
+  ['Relais et pompe', [
+    ['RVCC', 'Alimentation du relais (VIN, 5 V).'],
+    ['RGND', 'Masse du relais (GND).'],
+    ['RIN', 'Entrée de commande : à 1, le relais active la pompe.'],
+    ['POMPE', 'Clignote en bleu quand le relais est alimenté et commandé.'],
+  ]],
+  ['WiFi et Worker (cours 4)', [
+    ['LabWiFi / lab12345', 'Nom et mot de passe du WiFi simulé. Une faute et la connexion n’aboutit jamais.'],
+    ['https://arroseur.example.workers.dev', 'Adresse du Worker simulé. Une autre adresse donne une erreur réseau.'],
+    ['secret-lab-123', 'Jeton envoyé dans l’en-tête Authorization (Bearer …). Sans lui : erreur 401.'],
+    ['POST /mesure', 'L’ESP32 envoie {"valeur": …, "pompe": 0 ou 1}.'],
+    ['GET /ordre', 'L’ESP32 lit {"mode": "auto" | "on" | "off"} donné par la PWA.'],
+    ['network.WLAN', 'active(True), connect(nom, mot de passe), isconnected(), ifconfig().'],
+    ['urequests', 'get(url, headers=…) et post(url, json=…, headers=…) ; .json(), .status_code, .close().'],
+  ]],
+  ['Code Python (MicroPython)', [
+    ['Pin(2, Pin.OUT)', 'Broche IO2 en sortie. .value(1) = 3,3 V, .value(0) = 0 V. Aussi .on(), .off(), .toggle().'],
+    ['Pin(15, Pin.IN, Pin.PULL_UP)', 'Broche IO15 en entrée, tirée à 1 quand rien n’est relié. Bouton appuyé = 0.'],
+    ['ADC(Pin(34))', 'Lecture analogique : .read_u16() donne 0 à 65535.'],
+    ['time.sleep(1)', 'Pause d’1 seconde (obligatoire dans les boucles).'],
+    ['print(...)', 'Affiche dans la console, en bas.'],
+  ]],
+];
+function buildHelp() {
+  const box = $('helpBox');
+  const notes = {};
+  [34,35,36,39].forEach(n => notes[n] = 'entrée seule');
+  [0,2,5,12,15].forEach(n => notes[n] = (notes[n] ? notes[n] + ', ' : '') + 'broche de boot');
+  [25,26].forEach(n => notes[n] = (notes[n] ? notes[n] + ', ' : '') + 'sortie DAC');
+  const pinRows = ESP_PINS.map(id => {
+    if (id === '3V3') return ['3V3', 'Alimentation 3,3 V.'];
+    if (id === 'VIN') return ['VIN', 'Alimentation 5 V (celle du port USB).'];
+    if (id.startsWith('GND')) return [id, 'Masse (0 V). GND1 et GND2 sont équivalentes.'];
+    const n = +id.slice(1);
+    return [`IO${n}  (nom interne ${id})`, 'GPIO' + n + (notes[n] ? ' — ' + notes[n] : '')];
+  });
+  box.innerHTML = '';
+  HELP.forEach(([title, rows]) => {
+    const d = document.createElement('details');
+    const sm = document.createElement('summary');
+    sm.textContent = title;
+    d.appendChild(sm);
+    const t = document.createElement('table');
+    (rows || pinRows).forEach(([a, b]) => {
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td'), td2 = document.createElement('td');
+      td1.textContent = a; td2.textContent = b;
+      tr.append(td1, td2);
+      t.appendChild(tr);
+    });
+    d.appendChild(t);
+    box.appendChild(d);
+  });
+}
+buildHelp();
+$('helpBtn').addEventListener('click', () => {
+  const b = $('helpBox');
+  b.style.display = b.style.display === 'block' ? 'none' : 'block';
+});
+
+/* ---------- Cours : un par page, choisis dans la liste ---------- */
+const CODE1 = `from machine import Pin
+import time
+
+led = Pin(2, Pin.OUT)
+bouton = Pin(15, Pin.IN, Pin.PULL_UP)
+
+while True:
+    if bouton.value() == 0:
+        led.value(1)
+    else:
+        led.value(0)
+    time.sleep(0.05)
+`;
+const CODE2 = `from machine import Pin
+import time
+
+led1 = Pin(2, Pin.OUT)
+bouton1 = Pin(15, Pin.IN, Pin.PULL_UP)
+led2 = Pin(4, Pin.OUT)
+bouton2 = Pin(18, Pin.IN, Pin.PULL_UP)
+
+while True:
+    led1.value(1 if bouton1.value() == 0 else 0)
+    led2.value(1 if bouton2.value() == 0 else 0)
+    time.sleep(0.05)
+`;
+
+const CODE3 = `from machine import Pin, ADC
+import time
+
+capteur = ADC(Pin(34))
+pompe = Pin(27, Pin.OUT)
+
+SEUIL_SEC = 40000   # au-dessus de cette valeur, le sol est sec
+
+while True:
+    valeur = capteur.read_u16()
+    if valeur > SEUIL_SEC:
+        pompe.value(1)
+        print("Sol sec :", valeur, "-> arrosage")
+    else:
+        pompe.value(0)
+        print("Sol humide :", valeur)
+    time.sleep(1)
+`;
+const CODE4 = `import network
+import urequests
+import time
+from machine import Pin, ADC
+
+SSID = "LabWiFi"
+MOT_DE_PASSE = "lab12345"
+URL = "https://arroseur.example.workers.dev"
+JETON = "secret-lab-123"
+
+capteur = ADC(Pin(34))
+pompe = Pin(27, Pin.OUT)
+
+SEUIL_SEC = 40000      # la pompe démarre au-dessus
+SEUIL_HUMIDE = 30000   # la pompe s'arrête en dessous
+
+wlan = network.WLAN(network.STA_IF)
+wlan.active(True)
+wlan.connect(SSID, MOT_DE_PASSE)
+while not wlan.isconnected():
+    print("Connexion WiFi...")
+    time.sleep(1)
+print("WiFi OK", wlan.ifconfig()[0])
+
+entetes = {"Authorization": "Bearer " + JETON, "Content-Type": "application/json"}
+arrosage = False
+
+while True:
+    valeur = capteur.read_u16()
+
+    mode = "auto"
+    try:
+        r = urequests.get(URL + "/ordre", headers=entetes)
+        if r.status_code == 200:
+            mode = r.json()["mode"]
+        else:
+            print("Ordre refusé, erreur", r.status_code)
+        r.close()
+    except Exception as e:
+        print("Ordre indisponible :", e)
+
+    if mode == "on":
+        arrosage = True
+    elif mode == "off":
+        arrosage = False
+    else:
+        if valeur > SEUIL_SEC:
+            arrosage = True
+        elif valeur < SEUIL_HUMIDE:
+            arrosage = False
+    pompe.value(1 if arrosage else 0)
+
+    try:
+        r = urequests.post(URL + "/mesure", json={"valeur": valeur, "pompe": 1 if arrosage else 0}, headers=entetes)
+        if r.status_code != 200:
+            print("Mesure refusée, erreur", r.status_code)
+        r.close()
+    except Exception as e:
+        print("Envoi impossible :", e)
+
+    print(mode, valeur, "pompe", arrosage)
+    time.sleep(3)   # en vrai, mets 30
+`;
+// Chaque fil : [point A, point B]. 'GND' accepte n'importe quelle broche GND.
+const W1 = [
+  {t:'IO2 → 12c',      check:['G2', '12c']},
+  {t:'R1A → 12d',      check:['R1A', '12d']},
+  {t:'R1B → 14d',      check:['R1B', '14d']},
+  {t:'LEDA → 14c',     check:['LEDA', '14c']},
+  {t:'LEDK → RM1_14',  check:['LEDK', 'RM1_14']},
+  {t:'GND → RM1_2',    check:['GND', 'RM1_2']},
+  {t:'IO15 → 20a',     check:['G15', '20a']},
+  {t:'BTN1 → 20b',     check:['BTN1', '20b']},
+  {t:'BTN2 → RM1_20',  check:['BTN2', 'RM1_20']},
+];
+const W2 = [
+  {t:'IO4 → 22c',       check:['G4', '22c']},
+  {t:'R2A → 22d',       check:['R2A', '22d']},
+  {t:'R2B → 24d',       check:['R2B', '24d']},
+  {t:'LED2A → 24c',     check:['LED2A', '24c']},
+  {t:'LED2K → RM1_24',  check:['LED2K', 'RM1_24']},
+  {t:'IO18 → 28a',      check:['G18', '28a']},
+  {t:'BTN3 → 28b',      check:['BTN3', '28b']},
+  {t:'BTN4 → RM1_28',   check:['BTN4', 'RM1_28']},
+];
+function addWires(steps) {
+  const before = JSON.stringify(wires);
+  steps.forEach(s => {
+    if (wireOK(s.check[0], s.check[1])) return;
+    const a = s.check[0] === 'GND' ? 'GND2' : s.check[0];
+    const b = s.check[1];
+    wires.push({a, b});
+  });
+  if (JSON.stringify(wires) !== before) commit(before);
+  changed();
+}
+
+
+/* ---------- Câblage rapide : lit le code et câble automatiquement ---------- */
+function quickWire() {
+  const code = codeEl.value;
+  if (!code.trim()) { flash('Colle d’abord un code, puis touche Câblage rapide.'); return; }
+  const outs = [], ins = [], adcs = [], rel = [];
+  const add = (arr, n) => { if (!arr.includes(n)) arr.push(n); };
+  let m;
+  // constantes du type LED_PIN = 4 (le code peut écrire Pin(LED_PIN, …))
+  const consts = {};
+  const reConst = /^[ \t]*([A-Za-z_]\w*)[ \t]*=[ \t]*(\d+)[ \t]*(?:#.*)?$/gm;
+  while ((m = reConst.exec(code))) consts[m[1]] = +m[2];
+  const num = t => /^\d+$/.test(t) ? +t : consts[t];
+  // variables qui contiennent une broche : p = Pin(34, Pin.IN) puis ADC(p)
+  const pinVar = {};
+  const reVar = /(\w+)\s*=\s*(?:machine\.)?Pin\(\s*(\w+)/g;
+  while ((m = reVar.exec(code))) { const n = num(m[2]); if (n !== undefined) pinVar[m[1]] = n; }
+  const reAdc = /ADC\(\s*(?:(?:machine\.)?Pin\(\s*)?(\w+)/g;
+  while ((m = reAdc.exec(code))) { const n = num(m[1]) !== undefined ? num(m[1]) : pinVar[m[1]]; if (n !== undefined) add(adcs, n); }
+  const rePin = /(?:(\w+)\s*=\s*)?(?:machine\.)?Pin\(\s*(\w+)\s*(?:,\s*(?:mode\s*=\s*)?(?:machine\.)?Pin\.(OUT|IN)\b)?/g;
+  while ((m = rePin.exec(code))) {
+    const name = m[1] || '', n = num(m[2]), mode = m[3];
+    if (n === undefined || adcs.includes(n)) continue;
+    if (mode === 'OUT') add(/pompe|relai|relay|pump|vanne|valve/i.test(name) ? rel : outs, n);
+    else if (mode === 'IN') add(ins, n);
+  }
+  const extra = [];
+  if (outs.length > 2) extra.push((outs.length - 2) + ' LED en trop');
+  if (ins.length > 2) extra.push((ins.length - 2) + ' bouton en trop');
+  const steps = [], miss = [];
+  const need = (c) => { if (visibleComps.has(c)) return true; if (!miss.includes(c)) miss.push(c); return false; };
+  const ok = n => NODES['G' + n] ? true : (miss.push('IO' + n + ' inconnu'), false);
+  steps.push(['GND', 'RM1_2']);
+  outs.slice(0, 2).forEach((n, i) => {
+    if (!ok(n) || !need('led' + (i + 1)) || !need('res' + (i + 1))) return;
+    const c = i ? 22 : 12, r = i ? 'R2' : 'R1', l = i ? 'LED2' : 'LED';
+    steps.push(['G' + n, c + 'c'], [r + 'A', c + 'd'], [r + 'B', (c + 2) + 'd'], [l + 'A', (c + 2) + 'c'], [l + 'K', 'RM1_' + (c + 2)]);
+  });
+  ins.slice(0, 2).forEach((n, i) => {
+    if (!ok(n) || !need('btn' + (i + 1))) return;
+    const c = i ? 28 : 20, b = i ? ['BTN3', 'BTN4'] : ['BTN1', 'BTN2'];
+    steps.push(['G' + n, c + 'a'], [b[0], c + 'b'], [b[1], 'RM1_' + c]);
+  });
+  if (adcs.length && ok(adcs[0]) && need('soil'))
+    steps.push(['3V3', 'RP1_2'], ['SVCC', 'RP1_2'], ['SGND', 'RM1_2'], ['G' + adcs[0], '16a'], ['SOUT', '16b']);
+  if (rel.length && ok(rel[0]) && need('relay'))
+    steps.push(['VIN', 'RP2_2'], ['RVCC', 'RP2_2'], ['RGND', 'RM1_2'], ['G' + rel[0], '18a'], ['RIN', '18b']);
+  if (steps.length < 2) { flash('Aucune broche trouvée dans le code (Pin(…), ADC(…)).'); return; }
+  const before = JSON.stringify(wires);
+  wires = steps.map(([a, b]) => ({a: a === 'GND' ? 'GND2' : a, b}));
+  commit(before);
+  selected = -1; pendingFrom = null;
+  changed();
+  const found = [];
+  if (outs.length) found.push(outs.length + ' LED');
+  if (ins.length) found.push(ins.length + ' bouton' + (ins.length > 1 ? 's' : ''));
+  if (adcs.length) found.push('capteur sol');
+  if (rel.length) found.push('relais');
+  if (extra.length) miss.push(extra.join(', ') + ' (le lab en a 2 de chaque)');
+  if (miss.length) flash('Câblé : ' + found.join(', ') + ' — manque : ' + miss.join(', ') + '.');
+  else flash('⚡ Câblé : ' + found.join(', ') + ' · ' + wires.length + ' fils (↶ pour annuler)', true);
+}
+$('quick').addEventListener('click', quickWire);
+
+const W3 = [
+  {t:'GND → RM1_2',     check:['GND', 'RM1_2']},
+  {t:'3V3 → RP1_2',     check:['3V3', 'RP1_2']},
+  {t:'VIN → RP2_2',     check:['VIN', 'RP2_2']},
+  {t:'SVCC → RP1_2',    check:['SVCC', 'RP1_2']},
+  {t:'SGND → RM1_2',    check:['SGND', 'RM1_2']},
+  {t:'IO34 → 14a',      check:['G34', '14a']},
+  {t:'SOUT → 14b',      check:['SOUT', '14b']},
+  {t:'RVCC → RP2_2',    check:['RVCC', 'RP2_2']},
+  {t:'RGND → RM1_2',    check:['RGND', 'RM1_2']},
+  {t:'IO27 → 18a',      check:['G27', '18a']},
+  {t:'RIN → 18b',       check:['RIN', '18b']},
+];
+const LESSONS = [
+  {id:'sb', title:'Bac à sable · tout est libre', comps:['led1','res1','btn1','led2','res2','btn2','soil','relay'],
+   goal:'Tous les composants sont là, sans étapes imposées. Câble comme tu veux, colle un code (par exemple généré par une IA), lance-le et teste.',
+   wires:[], code:'', pre:[],
+   test:'Tape sur un point puis sur un autre pour poser un fil. Colle ton code, ▶, et regarde la console.'},
+  {id:'c1', title:'Cours 1 · Une LED et un bouton', comps:['led1','res1','btn1'],
+   goal:'Composants : 1 LED, 1 résistance 220 Ω, 1 bouton. La résistance protège la LED : sans elle, la LED grille. Quand tu appuies sur le bouton, la LED s’allume.',
+   wires:W1, code:CODE1, pre:[],
+   test:'Maintiens le bouton de la plaque : la LED s’allume. Relâche : elle s’éteint.'},
+  {id:'c2', title:'Cours 2 · Deux LED, deux boutons', comps:['led1','res1','btn1','led2','res2','btn2'],
+   goal:'Nouveaux composants : 2e LED, 2e résistance, 2e bouton. Chaque bouton commande sa propre LED.',
+   wires:[...W1, ...W2], code:CODE2,
+   pre:[{t:'Reprendre le câblage du cours 1', d:'Pose d’un coup les 9 fils du cours 1.', btn:{label:'Poser les fils', action:() => addWires(W1)}}],
+   test:'BTN appuyé → LED1 s’allume. BTN_B appuyé → LED2 s’allume. Les deux ensemble → les deux LED.'},
+  {id:'c3', title:'Cours 3 · Arroseur automatique', comps:['soil','relay'],
+   goal:'Composants : capteur d’humidité du sol, relais, pompe. Quand le sol est sec, la pompe démarre.',
+   wires:W3, code:CODE3, pre:[],
+   test:'Baisse le curseur d’humidité sous 35 % : la pompe se met à clignoter en bleu. Remonte-le au-dessus : elle s’arrête.'},
+  {id:'c4', title:'Cours 4 · Arroseur connecté (Worker simulé)', comps:['soil','relay'], net:true,
+   goal:'Nouveau : WiFi et Worker. L’ESP32 envoie l’humidité à un Worker et lit l’ordre de la PWA. Deux seuils évitent que la pompe oscille.',
+   wires:W3, code:CODE4,
+   pre:[{t:'Reprendre le câblage du cours 3', d:'Pose d’un coup les 11 fils du cours 3.', btn:{label:'Poser les fils', action:() => addWires(W3)}}],
+   test:'▶ puis attends « WiFi OK ». Baisse l’humidité sous 38 % : la pompe démarre. Remonte au-dessus de 55 % : elle s’arrête (entre les deux, elle garde son état). « Forcer arrêt » dans la PWA simulée l’éteint quoi que dise le capteur.'},
+];
+
+let cur = 0, LESSON = [], lessonDone = [];
+
+function buildLesson() {
+  const l = LESSONS[cur];
+  LESSON = [
+    ...l.pre.map(p => ({...p, check:null})),
+    ...l.wires.map(s => ({t:s.t, d:'', check:s.check, btn:null})),
+  ];
+}
+
+function openLesson(i) {
+  if (LESSONS[cur] && LESSON.length) save();
+  burned.fill(false);
+  stopWorker();
+  pinState = {};
+  consoleEl.textContent = '';
+  statusEl.textContent = 'Prêt';
+  cur = i;
+  const l = LESSONS[cur];
+  const st = store.lessons[l.id];
+  wires = st && Array.isArray(st.wires) ? st.wires : [];
+  codeEl.value = st && typeof st.code === 'string' ? st.code : l.code;
+  buildLesson();
+  lessonDone = LESSON.map((_, k) => !!(st && st.done && st.done[k]));
+  past.length = 0; future.length = 0;
+  selected = -1; pendingFrom = null;
+  setComps(l.comps);
+  applyLayout();
+  $('lessonSel').value = String(cur);
+  $('goal').textContent = l.goal + ' Test : ' + l.test;
+  $('soilBox').style.display = visibleComps.has('soil') ? 'block' : 'none';
+  $('pwaBox').style.display = l.net ? 'block' : 'none';
+  resetSim();
+  renderLesson();
+  changed();
+}
+
+const voyEls = [];
+
+function matches(id, want) { return want === 'GND' ? id.startsWith('GND') : id === want; }
+function wireOK(a, b) {
+  return wires.some(w =>
+    (matches(w.a, a) && matches(w.b, b)) || (matches(w.a, b) && matches(w.b, a)));
+}
+
+// Voyants : vert = fil posé, rouge = fil manquant (automatique) ; les étapes manuelles gardent un clic
+function updateLesson() {
+  LESSON.forEach((s, i) => {
+    const led = voyEls[i];
+    if (!led) return;
+    if (s.check) led.className = 'voyant ' + (wireOK(s.check[0], s.check[1]) ? 'ok' : 'ko');
+    else led.className = 'voyant' + (lessonDone[i] ? ' on' : '');
+  });
+}
+
+function renderLesson() {
+  const box = $('lesson');
+  box.innerHTML = '';
+  voyEls.length = 0;
+  LESSON.forEach((s, i) => {
+    const row = document.createElement('div');
+    row.className = 'step' + (s.btn ? ' full' : '');
+    const led = document.createElement('span');
+    voyEls[i] = led;
+    if (!s.check) led.addEventListener('click', () => { lessonDone[i] = !lessonDone[i]; renderLesson(); });
+    const txt = document.createElement('div');
+    txt.className = 'stxt';
+    const title = document.createElement('b');
+    title.textContent = (i + 1) + '. ' + s.t;
+    const desc = document.createElement('span');
+    desc.textContent = s.d;
+    txt.append(title, desc);
+    row.append(led, txt);
+    if (s.btn) {
+      const b = document.createElement('button');
+      b.textContent = s.btn.label;
+      b.addEventListener('click', () => { s.btn.action(); lessonDone[i] = true; renderLesson(); });
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  });
+  updateLesson();
+  save();
+}
+
+/* ---------- Projets importés (JSON) ---------- */
+const BUILTIN = LESSONS.length;
+const COMP_NAMES = ['led1', 'res1', 'btn1', 'led2', 'res2', 'btn2', 'soil', 'relay'];
+function fillSelect() {
+  const sel = $('lessonSel');
+  sel.innerHTML = '';
+  LESSONS.forEach((l, i) => {
+    const o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = l.title;
+    sel.appendChild(o);
+  });
+}
+function rebuildLessons() {
+  LESSONS.length = BUILTIN;
+  if (!Array.isArray(store.custom)) store.custom = [];
+  store.custom = store.custom.filter(p => p && p.id && Array.isArray(p.wires) && Array.isArray(p.comps));
+  store.custom.forEach(p => LESSONS.push(p));
+  fillSelect();
+}
+function nodeId(x) {
+  let t = String(x).trim();
+  if (t.toUpperCase() === 'GND') return 'GND';
+  const io = t.match(/^io(\d+)$/i);
+  if (io) t = 'G' + io[1];
+  for (const c of [t, t.toLowerCase(), t.toUpperCase()]) if (NODES[c]) return c;
+  return null;
+}
+function slug(t) {
+  return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'projet';
+}
+// Transforme le JSON collé en cours ; renvoie {lesson} ou {errors:[…]}
+function buildProject(raw) {
+  const err = [];
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {errors: ['Le JSON doit être un objet { … }.']};
+  const title = typeof raw.title === 'string' ? raw.title.trim() : '';
+  if (!title) err.push('« title » manquant (texte).');
+  if (!Array.isArray(raw.wires) || !raw.wires.length) err.push('« wires » manquant : liste de fils, par exemple [["G2","12c"], …].');
+  let comps = Array.isArray(raw.comps) ? raw.comps.map(String) : null;
+  if (comps) comps.filter(c => !COMP_NAMES.includes(c)).forEach(c => err.push('Composant inconnu : « ' + c + ' ». Autorisés : ' + COMP_NAMES.join(', ') + '.'));
+  const found = new Set(), wires = [];
+  (raw.wires || []).slice(0, 80).forEach((w, i) => {
+    let a, b, t;
+    if (Array.isArray(w)) { a = w[0]; b = w[1]; }
+    else if (w && Array.isArray(w.check)) { a = w.check[0]; b = w.check[1]; t = w.t; }
+    else if (w && w.a !== undefined) { a = w.a; b = w.b; t = w.t; }
+    const A = nodeId(a), B = nodeId(b);
+    if (!A) err.push('Fil ' + (i + 1) + ' : point inconnu « ' + a + ' ».');
+    if (!B) err.push('Fil ' + (i + 1) + ' : point inconnu « ' + b + ' ».');
+    if (!A || !B) return;
+    if (A === B) { err.push('Fil ' + (i + 1) + ' : les deux extrémités sont identiques.'); return; }
+    [A, B].forEach(n => { if (n !== 'GND' && NODES[n].comp) found.add(NODES[n].comp); });
+    wires.push({t: typeof t === 'string' && t ? t : label(A) + ' → ' + label(B), check: [A, B]});
+  });
+  if (!comps) comps = COMP_NAMES.filter(c => found.has(c));
+  else found.forEach(c => { if (!comps.includes(c)) err.push('Un fil utilise « ' + c + ' » qui n’est pas dans « comps ».'); });
+  if (!comps.length) err.push('Aucun composant : ajoute « comps ».');
+  if (raw.code !== undefined && typeof raw.code !== 'string') err.push('« code » doit être un texte.');
+  if (err.length) return {errors: err.slice(0, 12)};
+  const pre = (Array.isArray(raw.pre) ? raw.pre : []).slice(0, 10).map(p => typeof p === 'string' ? {t: p, d: ''} : {t: String(p.t || ''), d: String(p.d || '')}).filter(p => p.t);
+  const str = k => typeof raw[k] === 'string' ? raw[k] : '';
+  return {lesson: {
+    id: 'p-' + slug(raw.id || title), title: title.startsWith('Projet') ? title : 'Projet · ' + title,
+    comps, goal: str('goal') || 'Projet importé : câble les fils, colle le code et teste.', wires, pre,
+    code: str('code'), test: str('test') || 'Lance ▶ et regarde la console.', net: raw.net === true, custom: true,
+  }};
+}
+// Détecte un projet (JSON) collé par erreur ailleurs, et ouvre la fenêtre Projets
+function looksLikeProject(t) {
+  try {
+    const d = JSON.parse(String(t).trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim());
+    return !!d && typeof d === 'object' && !Array.isArray(d) && d.esp32lab !== 1 && Array.isArray(d.wires) && typeof d.title === 'string';
+  } catch (e) { return false; }
+}
+function redirectProject(t) {
+  openModal();
+  $('pmText').value = t;
+  pmMsg('Ce texte est un projet, pas du code Python. Appuie sur « Importer ».', true);
+}
+function pmMsg(text, ok) { const m = $('pmMsg'); m.textContent = text; m.className = ok ? 'ok' : 'err'; }
+function renderPmList() {
+  const box = $('pmList');
+  box.innerHTML = '';
+  if (!store.custom || !store.custom.length) { box.textContent = '(aucun)'; box.className = 'dim2'; return; }
+  box.className = '';
+  store.custom.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'pm-item';
+    const name = document.createElement('span');
+    name.textContent = p.title;
+    const open = document.createElement('button');
+    open.className = 'sb btn-undo'; open.textContent = 'Ouvrir';
+    open.addEventListener('click', () => { closeModal(); openLesson(LESSONS.findIndex(l => l.id === p.id)); });
+    const del = document.createElement('button');
+    del.className = 'sb btn-danger'; del.textContent = '🗑';
+    del.addEventListener('click', () => deleteProject(p.id));
+    const bt = document.createElement('span');
+    bt.append(open, ' ', del);
+    row.append(name, bt);
+    box.appendChild(row);
+  });
+}
+function deleteProject(id) {
+  const curId = LESSONS[cur] && LESSONS[cur].id;
+  store.custom = store.custom.filter(p => p.id !== id);
+  delete store.lessons[id];
+  rebuildLessons();
+  const k = LESSONS.findIndex(l => l.id === curId);
+  cur = k >= 0 ? k : 0;
+  openLesson(cur);
+  renderPmList();
+  pmMsg('Projet supprimé.', true);
+}
+function openModal() { $('projModal').classList.add('open'); pmMsg('', true); renderPmList(); }
+function closeModal() { $('projModal').classList.remove('open'); }
+function importProject() {
+  let txt = $('pmText').value.trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+  if (!txt) { pmMsg('Colle d’abord le JSON.', false); return; }
+  let raw;
+  try { raw = JSON.parse(txt); } catch (e) { pmMsg('JSON invalide : ' + e.message + '\nDemande à l’IA de renvoyer uniquement le bloc JSON.', false); return; }
+  const r = buildProject(raw);
+  if (r.errors) { pmMsg('Projet refusé :\n• ' + r.errors.join('\n• ') + '\n\nCopie ce message à l’IA pour qu’elle corrige.', false); return; }
+  const l = r.lesson;
+  if (l.id && LESSONS.slice(0, BUILTIN).some(b => b.id === l.id)) l.id += '-2';
+  const k = store.custom.findIndex(p => p.id === l.id);
+  if (k >= 0) { store.custom[k] = l; delete store.lessons[l.id]; } else store.custom.push(l);
+  if (LESSONS[cur]) save();
+  rebuildLessons();
+  closeModal();
+  $('pmText').value = '';
+  openLesson(LESSONS.findIndex(x => x.id === l.id));
+}
+function exportProject() {
+  const out = {lab: 'esp32lab-projet', title: 'Mon montage', comps: [...visibleComps], goal: '', test: '',
+    wires: wires.map(w => [w.a.startsWith('GND') ? 'GND' : w.a, w.b.startsWith('GND') ? 'GND' : w.b]), code: codeEl.value};
+  return JSON.stringify(out, null, 2);
+}
+const SPEC = `Tu génères un PROJET pour l'atelier ESP32 Lab. Réponds UNIQUEMENT avec un bloc json, sans texte autour.
+
+FORMAT
+{
+  "lab": "esp32lab-projet",
+  "title": "Nom court du projet",
+  "comps": ["led1","res1"],
+  "goal": "Ce que fait le projet, 1 à 2 phrases.",
+  "wires": [["G27","12c"],["R1A","12d"]],
+  "code": "code MicroPython complet (retours à la ligne en \\n, guillemets doubles échappés)",
+  "test": "Comment vérifier que ça marche.",
+  "net": false
+}
+
+COMPOSANTS (comps) et leurs points : led1 = LEDA(+),LEDK(−) · led2 = LED2A,LED2K · res1 = R1A,R1B · res2 = R2A,R2B · btn1 = BTN1,BTN2 · btn2 = BTN3,BTN4 · soil (capteur d'humidité) = SVCC,SGND,SOUT · relay (relais + pompe) = RVCC,RGND,RIN.
+POINTS DE L'ESP32 : 3V3, VIN (5 V), GND (n'importe quelle broche GND), G<numéro> pour les broches IO (ex. G27 = IO27). Broches IO valides : 0,1,2,3,4,5,12,13,14,15,16,17,18,19,21,22,23,25,26,27,32,33,34,35,36,39. IO34 à IO39 = entrée seule (capteurs). Éviter 6 à 11, 0, 2, 5, 12, 15, 1, 3 si possible.
+PLAQUE D'ESSAI : trous "colonne+rangée", colonnes 1 à 30, rangées a à j (ex. 12c). Les trous a–e d'une même colonne sont reliés entre eux, de même f–j. Rails : RP1_n et RP2_n (+), RM1_n et RM2_n (−), n = 1 à 30, chaque rail est relié sur toute sa longueur.
+FILS : chaque fil = [point A, point B]. Un fil relie un point d'un composant ou de l'ESP32 à un trou, ou deux trous/rails. Mets un fil par liaison, dans l'ordre où l'utilisateur doit les poser.
+RÈGLES : une LED doit toujours avoir une résistance en série (sinon elle brûle). Chaque composant a sa propre colonne. Alimentation : 3V3 vers un rail +, GND vers un rail −. Le relais s'alimente sur VIN (5 V). Un capteur analogique va sur IO32 à IO39.
+CODE : MicroPython (machine.Pin, ADC, PWM, time.sleep, network, urequests). Le code doit correspondre aux broches du câblage. Boucles avec time.sleep. WiFi simulé si "net" vaut true : nom LabWiFi, mot de passe lab12345, adresse https://arroseur.example.workers.dev, jeton secret-lab-123 (en-tête Authorization: Bearer ...), routes POST /mesure et GET /ordre.
+Pour l'humidité : ADC(Pin(34)).read_u16() renvoie une valeur plus haute quand le sol est plus sec (0 à 65535).`;
+async function pmCopy(t, okMsg) {
+  try { await navigator.clipboard.writeText(t); pmMsg(okMsg, true); }
+  catch (e) { $('pmText').value = t; pmMsg('Copie bloquée : le texte est dans la zone, copie-le à la main.', false); }
+}
+$('projBtn').addEventListener('click', openModal);
+codeEl.addEventListener('paste', e => {
+  const t = e.clipboardData ? e.clipboardData.getData('text') : '';
+  if (looksLikeProject(t)) { e.preventDefault(); redirectProject(t); }
+});
+$('pmClose').addEventListener('click', closeModal);
+$('pmImport').addEventListener('click', importProject);
+$('pmSpec').addEventListener('click', () => pmCopy(SPEC, 'Format copié : colle-le à l’IA avec ta demande de projet.'));
+$('pmExport').addEventListener('click', () => pmCopy(exportProject(), 'Montage copié comme projet (change « title » avant de le réimporter).'));
+$('pmPaste').addEventListener('click', async () => {
+  try { $('pmText').value = await navigator.clipboard.readText(); pmMsg('', true); }
+  catch (e) { $('pmText').focus(); pmMsg('Collage bloqué : appuie longuement dans la zone, puis Coller.', false); }
+});
+
+$('soil').addEventListener('input', e => { soil = +e.target.value; $('soilVal').textContent = soil; changed(); });
+$('lessonSel').addEventListener('change', e => openLesson(+e.target.value));
+codeEl.addEventListener('input', save);
+loadStore();
+delete store.lessons.sb;   // on démarre toujours sur un bac à sable vide
+rebuildLessons();
+openLesson(0);
+</script>
+<!-- mastercode:modules:start -->
+<script>
+if ('serviceWorker' in navigator) {
+window.addEventListener('load',()=>{
+navigator.serviceWorker.register('./sw.js').catch(err=>console.error(err));
+});
+}
+</script>
+
+<style id="mastercode-signature-style">
+#mastercode-signature{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:calc(3px + env(safe-area-inset-bottom, 0px));
+  z-index:2147482000;
+  text-align:center;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:.06em;
+  color:rgba(148,163,184,.55);
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+</style>
+<div id="mastercode-signature">Made by Laiche Brahim</div>
+    
+
+<style id="mastercode-native-style">
+html{
+  touch-action:manipulation;
+  overscroll-behavior:none;
+}
+body{
+  overscroll-behavior:none;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+input,textarea,[contenteditable="true"]{
+  -webkit-user-select:text;
+  user-select:text;
+}
+</style>
+<script>
+(function(){
+  document.addEventListener('gesturestart', function(e){ e.preventDefault(); }, { passive:false });
+  document.addEventListener('contextmenu', function(e){
+    var t = e.target;
+    if(t && t.closest && t.closest('input,textarea,[contenteditable="true"]')) return;
+    e.preventDefault();
+  });
+})();
+</script>
+    
+
+<script>
+(function(){
+  if(!('wakeLock' in navigator)) return;
+  var lock = null;
+  async function acquire(){
+    try{
+      lock = await navigator.wakeLock.request('screen');
+      lock.addEventListener('release', function(){ lock = null; });
+    }catch(e){}
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible' && !lock) acquire();
+  });
+  document.addEventListener('pointerdown', function(){ if(!lock) acquire(); }, { once:true });
+  acquire();
+})();
+</script>
+    
+
+<style id="mastercode-offline-style">
+#mastercode-offline{
+  position:fixed;
+  top:calc(8px + env(safe-area-inset-top, 0px));
+  left:50%;
+  transform:translate(-50%,-250%);
+  z-index:2147483100;
+  padding:6px 14px;
+  border-radius:999px;
+  background:rgba(15,23,42,.94);
+  border:1px solid rgba(250,204,21,.35);
+  color:#fde68a;
+  font:600 11px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.04em;
+  pointer-events:none;
+  transition:transform .3s ease;
+}
+#mastercode-offline.show{
+  transform:translate(-50%,0);
+}
+</style>
+<div id="mastercode-offline">Hors ligne</div>
+<script>
+(function(){
+  var el = document.getElementById('mastercode-offline');
+  if(!el) return;
+  function beep(notes){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      var ctx = window.__mcAudio || (window.__mcAudio = new AC());
+      if(ctx.state === 'suspended') ctx.resume().catch(function(){});
+      var t0 = ctx.currentTime + .01;
+      notes.forEach(function(freq, i){
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        var t = t0 + i * .11;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(.08, t + .015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + .2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + .22);
+      });
+    }catch(e){}
+  }
+  document.addEventListener('pointerdown', function(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      var ctx = window.__mcAudio || (window.__mcAudio = new AC());
+      if(ctx.state === 'suspended') ctx.resume().catch(function(){});
+    }catch(e){}
+  }, { once:true });
+  var last = navigator.onLine;
+  function sync(){
+    var off = !navigator.onLine;
+    el.classList.toggle('show', off);
+    if(navigator.onLine !== last){
+      last = navigator.onLine;
+      beep(off ? [440, 330] : [660, 880]);
+    }
+  }
+  window.addEventListener('online', sync);
+  window.addEventListener('offline', sync);
+  sync();
+})();
+</script>
+    
+
+<script>
+(function(){
+  if(!navigator.vibrate) return;
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('button,[role="button"],a,input[type="button"],input[type="submit"]') : null;
+    if(t) navigator.vibrate(8);
+  }, true);
+})();
+</script>
+    
+
+<script>
+(function(){
+  var DARK = '#fd0000';
+  var LIGHT = '#ffffff';
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function apply(){
+    var tag = document.querySelector('meta[name="theme-color"]');
+    if(!tag){
+      tag = document.createElement('meta');
+      tag.setAttribute('name', 'theme-color');
+      document.head.appendChild(tag);
+    }
+    tag.setAttribute('content', mq.matches ? DARK : LIGHT);
+  }
+  apply();
+  if(mq.addEventListener) mq.addEventListener('change', apply);
+})();
+</script>
+    
+
+<style id="mastercode-install-style">
+#mastercode-install{
+  position:fixed;
+  left:16px;
+  right:16px;
+  bottom:calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index:2147483000;
+  width:auto;
+  max-width:460px;
+  margin:0 auto;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+#mastercode-install[hidden],
+#mastercode-install-panel[hidden]{
+  display:none!important;
+}
+#mastercode-install-button{
+  width:100%;
+  min-height:54px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  padding:13px 20px;
+  border:1px solid rgba(255,224,155,.5);
+  border-radius:17px;
+  color:#17130a;
+  background:linear-gradient(135deg,#f5d88f 0%,#e8b84c 48%,#d6a23a 100%);
+  box-shadow:0 9px 30px rgba(0,0,0,.3),0 0 24px rgba(232,184,76,.16);
+  font-size:13px;
+  font-weight:850;
+  letter-spacing:.045em;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .15s ease,filter .15s ease;
+}
+#mastercode-install-button:active{
+  transform:scale(.98);
+  filter:brightness(.95);
+}
+#mastercode-install-button svg{
+  width:21px;
+  height:21px;
+  flex-shrink:0;
+}
+#mastercode-install-panel{
+  margin-bottom:10px;
+  padding:17px;
+  color:#f8fafc;
+  background:rgba(17,19,25,.97);
+  border:1px solid rgba(232,184,76,.3);
+  border-radius:18px;
+  box-shadow:0 14px 45px rgba(0,0,0,.48);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+#mastercode-install-panel .mc-install-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:12px;
+  color:#f3d58f;
+  font-size:14px;
+  font-weight:850;
+}
+#mastercode-install-panel .mc-install-close{
+  width:30px;
+  height:30px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:9px;
+  color:#cbd5e1;
+  background:rgba(255,255,255,.06);
+  font-size:19px;
+  cursor:pointer;
+}
+#mastercode-install-panel .mc-install-step{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  margin-top:12px;
+  color:#cbd5e1;
+  font-size:12px;
+  line-height:1.55;
+}
+#mastercode-install-panel .mc-install-number{
+  width:25px;
+  height:25px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  border-radius:8px;
+  color:#e8b84c;
+  background:rgba(232,184,76,.12);
+  font-size:11px;
+  font-weight:900;
+}
+#mastercode-install-panel strong{
+  color:#fff;
+}
+#mastercode-install-panel .mc-install-note{
+  margin-top:13px;
+  padding-top:11px;
+  border-top:1px solid rgba(255,255,255,.08);
+  color:#94a3b8;
+  font-size:10px;
+  line-height:1.5;
+}
+@media(min-width:700px){
+  #mastercode-install{
+    bottom:24px;
+  }
+}
+</style>
+
+<div id="mastercode-install" hidden>
+  <div id="mastercode-install-panel" hidden>
+    <div class="mc-install-title">
+      <span>Installer sur votre téléphone</span>
+      <button type="button" class="mc-install-close" id="mastercode-install-close" aria-label="Fermer">×</button>
+    </div>
+    <div class="mc-install-step">
+      <span class="mc-install-number">1</span>
+      <span>Appuyez sur le bouton <strong>Partager</strong> de Safari.</span>
+    </div>
+    <div class="mc-install-step">
+      <span class="mc-install-number">2</span>
+      <span>Faites défiler les options et choisissez <strong>Sur l’écran d’accueil</strong>.</span>
+    </div>
+    <div class="mc-install-step">
+      <span class="mc-install-number">3</span>
+      <span>Appuyez sur <strong>Ajouter</strong> pour installer l’application.</span>
+    </div>
+    <div class="mc-install-note">L’application sera accessible directement depuis l’écran d’accueil de votre iPhone.</div>
+  </div>
+
+  <button type="button" id="mastercode-install-button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="3" width="16" height="18" rx="3"/>
+      <path d="M12 8v8M8.5 12.5 12 16l3.5-3.5"/>
+    </svg>
+    <span>INSTALLER L’APPLICATION</span>
+  </button>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  const root = document.getElementById('mastercode-install');
+  const button = document.getElementById('mastercode-install-button');
+  const panel = document.getElementById('mastercode-install-panel');
+  const close = document.getElementById('mastercode-install-close');
+
+  if(!root || !button || !panel) return;
+
+  const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  if(standalone) return;
+
+  const ua = navigator.userAgent || '';
+  const isIOS = /iphone|ipad|ipod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  let deferredPrompt = null;
+
+  if(isIOS){
+    root.hidden = false;
+  }
+
+  window.addEventListener('beforeinstallprompt', function(event){
+    event.preventDefault();
+    deferredPrompt = event;
+    root.hidden = false;
+    panel.hidden = true;
+  });
+
+  button.addEventListener('click', async function(){
+    if(deferredPrompt){
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+
+      try{
+        await promptEvent.prompt();
+        const result = await promptEvent.userChoice;
+
+        if(result && result.outcome === 'accepted'){
+          root.hidden = true;
+          panel.hidden = true;
+        }
+      }catch(error){
+        console.error('Installation PWA:', error);
+      }
+      return;
+    }
+
+    if(isIOS){
+      panel.hidden = !panel.hidden;
+    }
+  });
+
+  if(close){
+    close.addEventListener('click', function(){
+      panel.hidden = true;
+    });
+  }
+
+  window.addEventListener('appinstalled', function(){
+    root.hidden = true;
+    panel.hidden = true;
+    deferredPrompt = null;
+  });
+})();
+</script>
+    
+</body>
+</html>
